@@ -4857,6 +4857,19 @@ class TestGroundSourceS1155Points(unittest.TestCase):
             self.assertEqual(get_entity_options(pid, ""), options, pid)
             self.assertEqual(mapping_status(pid), status, pid)
 
+    def test_shunt_operating_mode_labels_cover_all_climate_systems(self):
+        """1762-1765 (climate systems 1-4) and 242-245 (5-8) share one code
+        set; on an S1155 5-8 switched 10/30 with 2-4 but had no labels, and
+        system 1 (no mixing valve) read 0. All carry 0 Inactive / 10 Off /
+        20 Opening / 30 Closing, 'inferred'."""
+        from nibe_entity_detection import get_value_mapping, mapping_status
+
+        labels = {0: "Inactive", 10: "Off", 20: "Opening", 30: "Closing"}
+        for pid in (1765, 1764, 242, 243, 244, 245):
+            point = self._point(pid, "Oper. mode shunt", "MODBUS_INPUT_REGISTER", "u8", 0, 0)
+            self.assertEqual(get_value_mapping(pid, point), labels, pid)
+            self.assertEqual(mapping_status(pid), "inferred", pid)
+
     def test_more_hot_water_is_a_duration_select(self):
         """4564 "More hot water" (menu 2.1) declares a degenerate range and no
         description; its values are the hours offered by the menu, read off

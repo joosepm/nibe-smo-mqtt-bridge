@@ -56,6 +56,15 @@ value is confirmed, and every entity tells input from holding registers.
   menu and drops a write it has accepted. The old `number` entity is
   replaced by a `select`.
 
+- **Shunt operating mode of climate systems 5–8 (242–245) has labels**:
+  Inactive / Off / Opening / Closing, the codes of systems 2–4 (on an S1155
+  all of 2–8 switched between 10 and 30 at the same moments, but 5–8 showed
+  bare numbers). Climate system 1 (1765) gets 0 = Inactive, which it read
+  on a unit without a mixing valve there. Status `inferred`, like 1762–1764.
+
+- **A manual hourly price never entered (26817–26840) is unavailable**
+  instead of 2147483647, the register maximum the controller reports for it.
+
 - **Inverter fault reset (257), Initiate inverter (4908) and Force
   initiated inverter (4909) are read-only sensors.** Trigger registers with
   no declared range, so they were -100–100 numbers where a stray value could

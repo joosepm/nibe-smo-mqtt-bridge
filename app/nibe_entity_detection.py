@@ -268,7 +268,17 @@ VALUE_MAPPINGS: dict[str, dict[int, dict]] = {
         1762: {10: "Off", 20: "Opening", 30: "Closing"},
         1763: {10: "Off", 20: "Opening", 30: "Closing"},
         1764: {0: "Inactive", 10: "Off", 20: "Opening", 30: "Closing"},
-        1765: {10: "Off", 20: "Opening", 30: "Closing"},
+        # Climate system 1 read 0 for three days on an S1155 whose climate
+        # system 1 has no mixing valve: 0 as 1764 labels it.
+        1765: {0: "Inactive", 10: "Off", 20: "Opening", 30: "Closing"},
+        # Oper. mode shunt climate system 5-8 (input registers 129-132): the
+        # same codes as 1762-1764 — on an S1155 all of 2-8 read 10 / 30 and
+        # switched at the same moments (12 changes each in 3 days), but
+        # 242-245 had no labels.
+        **{
+            pid: {0: "Inactive", 10: "Off", 20: "Opening", 30: "Closing"}
+            for pid in (242, 243, 244, 245)
+        },
         1766: {10: "Off", 20: "Active", 30: "Passive", 40: "Opening", 50: "Closing"},
         # Operating mode PV panels — no firmware description. The same
         # four-state encoding as the SG Ready status (3260); labels as
@@ -587,6 +597,10 @@ MAPPING_STATUS: dict[int, str] = {
     1763: "inferred",
     1764: "inferred",
     1765: "inferred",
+    242: "inferred",
+    243: "inferred",
+    244: "inferred",
+    245: "inferred",
     1766: "inferred",
     2701: "inferred",
     2702: "inferred",
@@ -1431,6 +1445,14 @@ SAFETY_READ_ONLY_POINTS: frozenset[int] = frozenset(
         *range(26817, 26841),
     }
 )
+
+
+# Points where the register's own maximum means "never set": the manual
+# hourly prices (menu 4.2.5.1) read 2147483647 for an hour nobody entered
+# (DOCS.md, "Manual electricity price registers"). The size-based sentinels
+# in the entity manager only cover the other end (-2147483648 for s32).
+UNSET_AT_MAX_POINTS: frozenset[int] = frozenset(range(26817, 26841))
+UNSET_MAX_VALUE = 2147483647
 
 
 def is_writable_point(metadata: dict, point_id: int | None = None) -> bool:
