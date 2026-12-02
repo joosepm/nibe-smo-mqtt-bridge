@@ -71,6 +71,32 @@ value is confirmed, and every entity tells input from holding registers.
   start an inverter action. The old `number` entities are replaced by
   `sensor`s.
 
+- **Operating mode heating medium pump (3752) is a select: Intermittent /
+  Auto** (10 / 40), as an S1155 shows them in menu 7.1.2.1; it was a 10–40
+  number. Status `partial`: older models' 47138 also had 20 and 30.
+
+- **Flow sensor (BF1) (58) is in L/min with the volume flow device class.**
+  The firmware spells it "l/min", which Home Assistant's volume flow units
+  don't accept, so the sensor had no device class. "l/h" becomes "L/h" too.
+  Home Assistant may ask once to update the statistics' unit.
+
+- **Holiday function status (1948) is a read-only sensor; -1 reads "No
+  active holiday".** It was a -100–100 number. An S1155 keeps it at -1 with
+  no holiday and with a future holiday entered and turned on, so it reports
+  a holiday active now; holidays themselves (mode, dates, name) are set in
+  menu 6.1 and aren't API points. Values during a holiday not yet seen.
+
+- **Activate forced control (3754) and Heat pump test silent mode (22150)
+  are read-only sensors.** Service functions from menu 7.5.1.1 Test mode
+  that run components regardless of demand; used wrongly they can damage the
+  heat pump. Both were switches; set them on the display.
+
+- **A failed poll is warned about once.** When the controller couldn't be
+  reached, the request's own warning ("… failed: <cause> — giving up") was
+  followed by "Bulk fetch returned an unexpected response type (NoneType)",
+  which read like a malformed reply and hid the cause. That line is now
+  debug-level for a failed request; a reply of the wrong type still warns.
+
 - **A write that never reads back says what the controller did.** When the
   API accepted a write but no read-back matched within the hold, the warning
   said "the write executor may be stuck". Now, with the written value and

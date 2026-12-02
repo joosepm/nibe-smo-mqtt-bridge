@@ -2865,13 +2865,21 @@ class EntityManager:
                 # up an unrelated concurrent write's last_error instead of
                 # this call's (expected-None, since the fetch succeeded).
                 api_last_error = self._api.last_error  # pragma: no mutate
-                # pragma: no mutate start
-                log_discovery.warning(
-                    "Bulk fetch returned an unexpected response type (%s) — "
-                    "expected a JSON object. API may be temporarily unavailable.",
-                    type(response).__name__,
-                )
-                # pragma: no mutate end
+                if response is None and api_last_error:
+                    # The request failed and nibe.api already warned with
+                    # the URL and the cause ("… — giving up"); a second
+                    # warning about a "NoneType response" only hid that.
+                    # pragma: no mutate start
+                    log_discovery.debug("Bulk fetch failed: %s", api_last_error)
+                    # pragma: no mutate end
+                else:
+                    # pragma: no mutate start
+                    log_discovery.warning(
+                        "Bulk fetch returned an unexpected response type (%s) — "
+                        "expected a JSON object. API may be temporarily unavailable.",
+                        type(response).__name__,
+                    )
+                    # pragma: no mutate end
                 self._handle_api_failure(api_last_error)
                 return False
 
