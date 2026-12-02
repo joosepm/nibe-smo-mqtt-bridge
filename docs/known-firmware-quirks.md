@@ -653,3 +653,15 @@ mode (EB100)" (4788, 30001) — read 0 throughout, so whether they're
 duplicates can't be told there. The two "Current power" points don't show
 the internal additional heat: they stayed 0 while "Power internal
 additional heat" (1756) read 2 kW (10.11, 18.11 and 23.11.2026).
+
+## Power limitation turns off at a controller restart
+
+32824 "Power limitation activation" is off after every controller restart,
+whatever it was before (S1155, 30.11 and 02.12.2026; the second time a
+planned restart with nothing else writing). It is a REST-only point
+(`MODBUS_NO_REGISTER`) and no display menu shows it, so nothing on the unit
+holds it. While it is off the controller doesn't serve 32825 "Power
+limitation value", so that entity disappears; switched back on, 32825
+returns at 4.2 kW, not the value set before. No other setting changed across
+the restart (a before/after snapshot of every point). Anything that relies on
+the limit has to switch 32824 back on, then write the limit.

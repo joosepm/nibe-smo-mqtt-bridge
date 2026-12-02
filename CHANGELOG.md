@@ -80,6 +80,13 @@ value is confirmed, and every entity tells input from holding registers.
   don't accept, so the sensor had no device class. "l/h" becomes "L/h" too.
   Home Assistant may ask once to update the statistics' unit.
 
+- **Entities go unavailable when the controller stops answering.** After
+  `api_failure_threshold` failed polls (default 3, ~90 s) every data point
+  entity is published unavailable, together with the "API Unreachable"
+  notification; the first successful poll brings them back. Before, they
+  kept their last values: a controller whose REST API stopped for 14 h
+  looked idle (compressor "Stopped", 0 Hz) while it ran.
+
 - **Holiday function status (1948) is a read-only sensor; -1 reads "No
   active holiday".** It was a -100–100 number. An S1155 keeps it at -1 with
   no holiday and with a future holiday entered and turned on, so it reports

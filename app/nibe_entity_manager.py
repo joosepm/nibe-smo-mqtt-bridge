@@ -3413,6 +3413,30 @@ class EntityManager:
                     },
                 )
             self._api_notification_active = True
+        if self.api_consecutive_failures == self.api_failure_threshold and self.mqtt:
+            self._mark_points_unavailable()
+
+    def _mark_points_unavailable(self) -> None:
+        """Publish every point entity unavailable once the API has failed
+        api_failure_threshold polls in a row.
+
+        Their retained states are the last values read; left "online", a
+        controller whose API stopped answering looked idle (compressor
+        "Stopped", 0 Hz) for 14 h while it ran (S1155, 29.-30.11.2026). The
+        first successful poll brings each one back: every valid value
+        publishes its entity "online" again (_process_and_publish_state).
+        """
+        with self._active_entities_lock:
+            snapshot = list(self.active_entities_by_id.values())
+        for entity_info in snapshot:
+            self._publish_availability(entity_info, "offline")
+        # pragma: no mutate start
+        log_entities.info(
+            "API unreachable for %d polls — %d entities marked unavailable until it answers",
+            self.api_consecutive_failures,
+            len(snapshot),
+        )
+        # pragma: no mutate end
 
     # ------------------------------------------------------------------ #
     # Dynamic point changes                                                #
