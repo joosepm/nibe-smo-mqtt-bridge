@@ -259,3 +259,60 @@ class TestAtomicWriteText(unittest.TestCase):
         ):
             atomic_write_text(self._path, "x")
         self.assertEqual(str(ctx.exception), "disk full")
+
+
+class TestDeviceCertName(unittest.TestCase):
+    """device_cert_name: the controller's own self-signed cert (one non-CA
+    cert, no subjectAltName) is pinned and skips the host name check;
+    anything else keeps it."""
+
+    def setUp(self):
+        import tempfile
+
+        self._dir = tempfile.mkdtemp()
+
+    def tearDown(self):
+        import shutil
+
+        shutil.rmtree(self._dir, ignore_errors=True)
+
+    def test_nibe_like_device_cert_returns_its_common_name(self):
+        from conftest import make_test_cert
+        from nibe_utils import device_cert_name
+
+        cert, _ = make_test_cert(self._dir, "dev", "06500000000003")
+        self.assertEqual(device_cert_name(cert), "06500000000003")
+
+    def test_cert_with_subject_alt_name_returns_none(self):
+        from conftest import make_test_cert
+        from nibe_utils import device_cert_name
+
+        cert, _ = make_test_cert(self._dir, "san", "06500000000003", san="DNS:nibe.example")
+        self.assertIsNone(device_cert_name(cert))
+
+    def test_ca_cert_returns_none(self):
+        from conftest import make_test_cert
+        from nibe_utils import device_cert_name
+
+        cert, _ = make_test_cert(self._dir, "ca", "Home CA", ca=True)
+        self.assertIsNone(device_cert_name(cert))
+
+    def test_file_with_two_certs_returns_none(self):
+        from conftest import make_test_cert
+        from nibe_utils import device_cert_name
+
+        a, _ = make_test_cert(self._dir, "a", "06500000000003")
+        b, _ = make_test_cert(self._dir, "b", "06500000000004")
+        both = os.path.join(self._dir, "both.pem")
+        with open(both, "w") as out, open(a) as fa, open(b) as fb:
+            out.write(fa.read() + fb.read())
+        self.assertIsNone(device_cert_name(both))
+
+    def test_missing_or_garbage_file_returns_none(self):
+        from nibe_utils import device_cert_name
+
+        garbage = os.path.join(self._dir, "garbage.pem")
+        with open(garbage, "w") as out:
+            out.write("not a certificate")
+        self.assertIsNone(device_cert_name(os.path.join(self._dir, "missing.pem")))
+        self.assertIsNone(device_cert_name(garbage))

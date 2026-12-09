@@ -15,6 +15,15 @@ value is confirmed, and every entity tells input from holding registers.
 
 ### Added
 
+- **`nibe_ca_cert` accepts the controller's own self-signed certificate.**
+  It names only the controller's serial number (no subjectAltName), so
+  verification against it failed on the host name. A single non-CA
+  certificate without a subjectAltName is now pinned: the handshake is
+  verified against it and the host name check is skipped. The "Test API
+  Connection" curl check verifies it under the certificate's own name
+  (`--connect-to`). The verified path also keeps the TLS version and cipher
+  compatibility widening the unverified path already had, for the
+  controller's old TLS stack.
 - **`modbus_register_type` attribute** (`input` or `holding`). Input and
   holding registers have overlapping numbers (74 exist in both), so
   `modbus_register` alone didn't identify a register — e.g. 1078 is input

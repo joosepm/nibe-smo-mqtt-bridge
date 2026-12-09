@@ -114,7 +114,7 @@ from nibe_mqtt_publisher import (
     MqttDiscoveryPublisher,
 )
 from nibe_test_runner import abort_test_suite
-from nibe_utils import TLS_COMPAT_CIPHERS, atomic_write_text
+from nibe_utils import TLS_COMPAT_CIPHERS, atomic_write_text, device_cert_name
 
 # ============================================================================
 # BRIDGE VERSION
@@ -689,6 +689,25 @@ def _build_ssl_context(ca_cert_path: str | None) -> ssl.SSLContext:
     """
     if ca_cert_path and os.path.exists(ca_cert_path):
         ctx = ssl.create_default_context(cafile=ca_cert_path)
+        # Same compatibility widening as the self-signed branch: the
+        # controller's old TLS stack doesn't change when its certificate is
+        # trusted. Verification (CERT_REQUIRED) stays on.
+        ctx.minimum_version = ssl.TLSVersion.MINIMUM_SUPPORTED
+        ctx.set_ciphers(TLS_COMPAT_CIPHERS)
+        pinned_name = device_cert_name(ca_cert_path)
+        if pinned_name is not None:
+            # The controller's own self-signed cert (no subjectAltName): it
+            # can't match the configured host, and as the only trust anchor
+            # it already pins the device — see device_cert_name.
+            ctx.check_hostname = False
+            # pragma: no mutate start
+            log_startup.info(
+                "Nibe API TLS: verification enabled, pinned to the device certificate %s (CN=%s, host name not checked)",
+                ca_cert_path,
+                pinned_name,
+            )
+            # pragma: no mutate end
+            return ctx
         # pragma: no mutate start
         log_startup.info("Nibe API TLS: verification enabled using CA cert %s", ca_cert_path)
         # pragma: no mutate end

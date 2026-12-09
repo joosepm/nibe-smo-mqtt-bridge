@@ -140,7 +140,11 @@ configuration:
       Valikuline. Absoluutne tee PEM-vormingus CA-sertifikaadi failini, mida
       kasutatakse Nibe kontrolleri HTTPS-sertifikaadi kontrollimiseks.
       Määramisel lülitatakse kõigi kontrollerile suunatud API-päringute jaoks
-      sisse täielik TLS-ahela ja hostinime kontroll. Jätke tühjaks, et
+      sisse täielik TLS-ahela ja hostinime kontroll. Sobib ka kontrolleri
+      enda iseallkirjastatud sertifikaat (salvestatud käsuga openssl
+      s_client -showcerts): see sisaldab ainult kontrolleri seerianumbrit,
+      seega seob sild ühenduse täpselt selle sertifikaadiga ja jätab
+      hostinime kontrolli vahele. Jätke tühjaks, et
       aktsepteerida kontrolleri sisseehitatud iseallkirjastatud sertifikaati
       ilma kontrollita — see on vaikimisi ja usaldusväärses koduvõrgus
       vastuvõetav, kuid tähendab, et vahendajarünnak kohtvõrgus võiks

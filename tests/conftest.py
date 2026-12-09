@@ -26,6 +26,7 @@ database=None
 """
 
 import os
+import subprocess  # nosec B404 — openssl for throwaway test certificates
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -459,3 +460,38 @@ class NoCheckThenRead(dict):
 
     def __getitem__(self, key):
         raise AssertionError(f"bulk_data[{key}] raises KeyError if the point just went")
+
+
+def make_test_cert(directory, name, cn, san=None, ca=False):
+    """Throwaway EC P-256 self-signed certificate + key in *directory*.
+
+    The default (no *san*, ca=False) mirrors the Nibe controller's own
+    certificate: O=NIBE, CN=<serial>, basicConstraints CA:FALSE, no
+    subjectAltName. Returns (cert_path, key_path) as strings.
+    """
+    cert = os.path.join(str(directory), f"{name}.pem")
+    key = os.path.join(str(directory), f"{name}.key")
+    cmd = [
+        "openssl",
+        "req",
+        "-x509",
+        "-newkey",
+        "ec",
+        "-pkeyopt",
+        "ec_paramgen_curve:P-256",
+        "-nodes",
+        "-keyout",
+        key,
+        "-out",
+        cert,
+        "-days",
+        "1",
+        "-subj",
+        f"/O=NIBE/CN={cn}",
+        "-addext",
+        "basicConstraints=critical,CA:TRUE" if ca else "basicConstraints=CA:FALSE",
+    ]
+    if san:
+        cmd += ["-addext", f"subjectAltName={san}"]
+    subprocess.run(cmd, check=True, capture_output=True, timeout=30)  # nosec B603, B607 — fixed args
+    return cert, key

@@ -187,7 +187,15 @@ These are the same certificate files used by the HA frontend. Then in the bridge
 
 > ⚠️ Port 8883 will refuse connections until Mosquitto is configured for TLS.
 
-**Nibe controller TLS** — the controller uses a self-signed certificate. The bridge accepts it without verification by default, which is correct for all standard installations. Leave `nibe_ca_cert` blank unless you have installed a custom CA certificate on the controller through other means.
+**Nibe controller TLS** — the controller uses a self-signed certificate (`O=NIBE`, `CN=<serial number>`, no subject alternative name). The bridge accepts it without verification by default, which is acceptable on a trusted home network.
+
+To verify it instead, save the controller's certificate and point `nibe_ca_cert` at it:
+
+```sh
+openssl s_client -connect <controller>:8443 -showcerts </dev/null | openssl x509 > /ssl/nibe-ca.pem
+```
+
+Check the fingerprint (`openssl x509 -in /ssl/nibe-ca.pem -noout -fingerprint -sha256`) against one taken from a second machine or a known-good moment. The bridge then pins that exact certificate: any other certificate fails the handshake. The hostname check is skipped, because the certificate names neither the host name nor the IP address. The "Test API Connection" button verifies it the same way. If the controller makes a new certificate (factory reset, possibly a firmware update, or expiry), the bridge stops reaching the API until you save the new one. A CA certificate, or a certificate that does carry a subject alternative name, keeps full hostname checking.
 
 ---
 
