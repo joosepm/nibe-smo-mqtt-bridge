@@ -127,6 +127,12 @@ value is confirmed, and every entity tells input from holding registers.
   warning stays for a write that started and never returned. A matching
   read-back ("confirmed by API") is logged at INFO, not DEBUG.
 
+### Fixed
+
+- **"Instantaneous used power" (22130) reads in W again** after a controller
+  firmware update that made it 1000 times too small (2.262 W instead of
+  2262 W).
+
 ---
 
 ## [1.4.6] — 2026-11-03

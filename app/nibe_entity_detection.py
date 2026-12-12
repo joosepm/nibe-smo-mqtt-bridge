@@ -964,6 +964,12 @@ DIVISOR_OVERRIDES: dict[int, int] = {
     # reference dump, so the bug is in the firmware's self-reported
     # metadata itself, not specific to one controller model.
     29258: 100,
+    # Instantaneous used power (register 2166): after a firmware update
+    # (S1155, 2026-12-12) the value came out 1000 times too small with the
+    # unit still W: 2.262 "W" while Modbus input register 2166 read 2263 W
+    # and the compressor power input 2026 W. The raw value is in W; older
+    # firmware read correctly, so this changes nothing there.
+    22130: 1,
 }
 
 

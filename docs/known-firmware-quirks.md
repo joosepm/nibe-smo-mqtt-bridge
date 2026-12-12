@@ -36,6 +36,12 @@ confirmed exceptions, corrected via `UNIT_OVERRIDES` /
   to one model. Corrected divisor: 100. See
   [issue #84](https://github.com/whatsinabyte/nibe-smo-mqtt-bridge/issues/84),
   fixed in [v1.2.1](https://github.com/whatsinabyte/nibe-smo-mqtt-bridge/releases/tag/v1.2.1).
+- **Point 22130 ("Instantaneous used power") — 1000 times too small after a
+  firmware update.** On an S1155 updated on 2026-12-12 the entity went from
+  about 2200 W to 2.262 "W" at the same load: the value is scaled to kW but
+  the unit stayed `W`. Modbus input register 2166 read 2263 W at the same
+  moment, so the raw value is still in W. Corrected divisor: 1, which is
+  also right for older firmware.
 - **Point 2555 ("Low press (EB100-BP8)") — a pressure sensor declared in
   °C.** Up to firmware 4.13 its metadata gave `unit: °C`; 4.14.6 changed it
   to `bar`. No override: the firmware corrected itself, and on the

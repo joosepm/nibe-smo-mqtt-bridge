@@ -46,6 +46,17 @@ class TestFetchBulkDataDivisorOverride(unittest.TestCase):
         em._fetch_bulk_data(detect_changes=False)
         self.assertEqual(em.bulk_data[29258]["metadata"]["divisor"], 100)
 
+    def test_instantaneous_used_power_stays_in_watts(self):
+        """Newer firmware scales point 22130 to kW but still says W."""
+        for firmware_divisor in (1, 1000):
+            with self.subTest(firmware_divisor=firmware_divisor):
+                em = _make_em()
+                em._api.fetch_bulk_points.return_value = self._response(
+                    22130, divisor=firmware_divisor, unit="W", raw_value=2262
+                )
+                em._fetch_bulk_data(detect_changes=False)
+                self.assertEqual(em.bulk_data[22130]["metadata"]["divisor"], 1)
+
     def test_range_override_applied_to_polled_metadata(self):
         em = _make_em()
         resp = self._response(3702, divisor=10, unit="°C", raw_value=550)
