@@ -146,7 +146,7 @@ configuration:
       pieņemtu kontroliera iebūvēto pašparakstīto sertifikātu — tas ir
       noklusējums un pieņemams uzticamā mājas tīklā, taču starpnieka uzbrukums
       lokālajā tīklā varētu pārtvert kontroliera datplūsmu.
-      Piemērs: /ssl/nibe-ca.pem
+      Piemērs: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -164,7 +164,7 @@ configuration:
       krātuvi, kas der brokeriem ar publiskas sertifikācijas iestādes
       parakstītu sertifikātu. Iestatiet to, ja brokeris izmanto pašparakstītu
       vai privāti parakstītu sertifikātu.
-      Piemērs: /ssl/mqtt-ca.pem
+      Piemērs: /homeassistant/mqtt-ca.pem
 # Only labels NIBE's Latvian installer manual (SMO S40 IHB LV 2515-3) names;
 # any other label stays English.
 value_mappings:

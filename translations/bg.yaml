@@ -151,7 +151,7 @@ configuration:
       подразбиране и е приемливо в надеждна домашна мрежа, но атака
       "човек по средата" в локалната мрежа би могла да прихване трафика на
       контролера.
-      Пример: /ssl/nibe-ca.pem
+      Пример: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -169,7 +169,7 @@ configuration:
       хранилище на CA — това е вярно за брокери със сертификат, подписан от
       публичен сертифициращ орган. Задайте го, ако брокерът използва
       самоподписан или частно подписан сертификат.
-      Пример: /ssl/mqtt-ca.pem
+      Пример: /homeassistant/mqtt-ca.pem
 # Only labels NIBE's Bulgarian installer manual (SMO S40 IHB BG 2633-1)
 # names; any other label stays English.
 value_mappings:

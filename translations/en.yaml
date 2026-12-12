@@ -146,7 +146,7 @@ configuration:
       self-signed certificate without verification — this is the default
       and is acceptable on a trusted home network, but means a
       man-in-the-middle attack on your LAN could intercept controller traffic.
-      Example: /ssl/nibe-ca.pem
+      Example: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -163,4 +163,4 @@ configuration:
       certificate. Leave blank to use the system CA store, which is correct
       for brokers with a certificate signed by a public CA. Set this if
       your broker uses a self-signed or privately-signed certificate.
-      Example: /ssl/mqtt-ca.pem
+      Example: /homeassistant/mqtt-ca.pem

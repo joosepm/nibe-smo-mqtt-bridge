@@ -145,7 +145,7 @@ configuration:
       v dôveryhodnej domácej sieti prijateľné, ale útok typu
       man-in-the-middle v lokálnej sieti by mohol zachytiť prevádzku
       regulátora.
-      Príklad: /ssl/nibe-ca.pem
+      Príklad: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -163,7 +163,7 @@ configuration:
       úložisko CA, čo je správne pre brokery s certifikátom podpísaným
       verejnou certifikačnou autoritou. Nastavte, ak broker používa
       samopodpísaný alebo súkromne podpísaný certifikát.
-      Príklad: /ssl/mqtt-ca.pem
+      Príklad: /homeassistant/mqtt-ca.pem
 # Only labels NIBE's Slovak installer manual (VVM S320 IHB SK 2327-1)
 # names; any other label stays English.
 value_mappings:

@@ -163,7 +163,7 @@ configuration:
       controllore senza verifica — questo è il comportamento predefinito
       ed è accettabile su una rete domestica affidabile, ma significa che
       un attacco man-in-the-middle sulla tua LAN potrebbe intercettare il
-      traffico del controllore. Esempio: /ssl/nibe-ca.pem
+      traffico del controllore. Esempio: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: TLS MQTT
     description: >-
@@ -182,7 +182,7 @@ configuration:
       l'archivio CA di sistema, corretto per i broker con un certificato
       firmato da una CA pubblica. Imposta questo se il tuo broker usa un
       certificato autofirmato o firmato privatamente.
-      Esempio: /ssl/mqtt-ca.pem
+      Esempio: /homeassistant/mqtt-ca.pem
 
 # Value mapping translations for nibe_entity_detection.py's hardcoded
 # VALUE_MAPPINGS labels (English is the canonical source) — see

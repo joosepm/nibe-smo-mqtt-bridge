@@ -151,7 +151,7 @@ configuration:
       alapértelmezés, és megbízható otthoni hálózaton elfogadható, de egy
       közbeékelődéses támadás a helyi hálózaton lehallgathatná a vezérlő
       forgalmát.
-      Példa: /ssl/nibe-ca.pem
+      Példa: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -170,7 +170,7 @@ configuration:
       CA-tárolójának használatához, ami nyilvános hitelesítésszolgáltató
       által aláírt tanúsítvánnyal rendelkező brókerekhez megfelelő. Adja meg,
       ha a bróker önaláírt vagy privát módon aláírt tanúsítványt használ.
-      Példa: /ssl/mqtt-ca.pem
+      Példa: /homeassistant/mqtt-ca.pem
 # Only labels NIBE's Hungarian installer manual (VVM S320 IHB HU 2327-1)
 # names; any other label stays English.
 value_mappings:

@@ -2022,6 +2022,17 @@ class TestBuildSslContext(unittest.TestCase):
         ctx = _build_ssl_context("/nonexistent/ca.crt")
         self.assertEqual(ctx.verify_mode, ssl.CERT_NONE)
 
+    def test_nonexistent_ca_path_is_named_in_a_warning(self):
+        from generate_nibe_mqtt import _build_ssl_context
+
+        with self.assertLogs("nibe.startup", level="WARNING") as cm:
+            _build_ssl_context("/ssl/nibe-ca.pem")
+        self.assertEqual(len(cm.records), 1)
+        message = cm.records[0].getMessage()
+        self.assertIn("nibe_ca_cert file /ssl/nibe-ca.pem not found", message)
+        self.assertIn("verification is DISABLED", message)
+        self.assertIn("/homeassistant", message)
+
     def test_no_ca_cert_widens_cipher_and_version_compatibility(self):
         """Regression: the self-signed branch must relax the minimum TLS
         version and cipher security level to stay compatible with the Nibe

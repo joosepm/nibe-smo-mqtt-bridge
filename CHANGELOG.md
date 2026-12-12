@@ -127,6 +127,14 @@ value is confirmed, and every entity tells input from holding registers.
   warning stays for a write that started and never returned. A matching
   read-back ("confirmed by API") is logged at INFO, not DEBUG.
 
+### Fixed
+
+- **A `nibe_ca_cert` file that doesn't exist is named in the log.** The
+  bridge fell back to an unverified connection with the same message as
+  when the option is blank. The documentation and option help also gave
+  `/ssl/...` as the example path, which the add-on has no access to; it is
+  now `/homeassistant/...`, Home Assistant's config folder.
+
 ---
 
 ## [1.4.6] — 2026-11-03

@@ -722,6 +722,16 @@ def _build_ssl_context(ca_cert_path: str | None) -> ssl.SSLContext:
     # negotiate below the platform's default minimum TLS version.
     ctx.minimum_version = ssl.TLSVersion.MINIMUM_SUPPORTED
     ctx.set_ciphers(TLS_COMPAT_CIPHERS)
+    if ca_cert_path:
+        # Configured but missing: say so, or a wrong path looks like the
+        # default. /ssl is the usual mistake, as it isn't mapped here.
+        log_startup.warning(
+            "TLS: nibe_ca_cert file %s not found — certificate verification is DISABLED. "
+            "The add-on sees Home Assistant's config folder as /homeassistant "
+            "(/config/nibe-ca.pem is /homeassistant/nibe-ca.pem here) and has no access to /ssl.",
+            ca_cert_path,
+        )
+        return ctx
     # pragma: no mutate start
     log_startup.warning(
         "TLS: Certificate verification disabled (self-signed cert). "

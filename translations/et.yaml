@@ -149,7 +149,7 @@ configuration:
       ilma kontrollita — see on vaikimisi ja usaldusväärses koduvõrgus
       vastuvõetav, kuid tähendab, et vahendajarünnak kohtvõrgus võiks
       kontrolleri liiklust pealt kuulata.
-      Näide: /ssl/nibe-ca.pem
+      Näide: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -167,7 +167,7 @@ configuration:
       süsteemi CA-hoidlat, mis sobib avaliku sertifitseerimisasutuse
       allkirjastatud sertifikaadiga maakleritele. Määrake see, kui maakler
       kasutab iseallkirjastatud või privaatselt allkirjastatud sertifikaati.
-      Näide: /ssl/mqtt-ca.pem
+      Näide: /homeassistant/mqtt-ca.pem
 # Only labels NIBE's Estonian installer manuals (VVM S320 IHB ET 2327-1,
 # SMO S40 IHB ET 2515-3) name; any other label stays English.
 value_mappings:

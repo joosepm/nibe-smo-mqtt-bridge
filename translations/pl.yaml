@@ -158,7 +158,7 @@ configuration:
       samopodpisany certyfikat sterownika bez weryfikacji — jest to
       ustawienie domyślne i akceptowalne w zaufanej sieci domowej, ale
       oznacza, że atak typu man-in-the-middle w sieci LAN mógłby
-      przechwycić ruch do sterownika. Przykład: /ssl/nibe-ca.pem
+      przechwycić ruch do sterownika. Przykład: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -177,7 +177,7 @@ configuration:
       aby użyć systemowego magazynu CA, co jest prawidłowe dla
       brokerów z certyfikatem podpisanym przez publiczne CA. Ustaw tę
       wartość, jeśli broker używa certyfikatu samopodpisanego lub
-      podpisanego prywatnie. Przykład: /ssl/mqtt-ca.pem
+      podpisanego prywatnie. Przykład: /homeassistant/mqtt-ca.pem
 
 # Value mapping translations for nibe_entity_detection.py's hardcoded
 # VALUE_MAPPINGS labels (English is the canonical source) — see
