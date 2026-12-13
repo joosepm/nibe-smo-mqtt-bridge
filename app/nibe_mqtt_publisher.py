@@ -53,13 +53,13 @@ from nibe_entity_detection import (
 from nibe_utils import fmt_ts as _fmt_ts
 
 log_mqtt = logging.getLogger("nibe.mqtt")
+log_entities = logging.getLogger("nibe.entities")
 
 # modbusRegisterType → the static `modbus_register_type` entity attribute.
 _REGISTER_TYPE_ATTR: dict[str, str] = {
     "MODBUS_INPUT_REGISTER": "input",
     "MODBUS_HOLDING_REGISTER": "holding",
 }
-log_entities = logging.getLogger("nibe.entities")
 
 # ── Topic prefix constants ─────────────────────────────────────────────────────
 _HA_BASE = "homeassistant"
@@ -816,7 +816,7 @@ class MqttDiscoveryPublisher:
             ),
             "writable": is_writable,
         }
-        # Input and holding registers have separate address spaces and 74
+        # Input and holding registers have separate address spaces and many
         # numbers exist in both (docs/known-firmware-quirks.md), so the number
         # alone doesn't identify a register — e.g. 1078 is input "More hot
         # water status" and holding "Defrosting time FLM 3". With the type,

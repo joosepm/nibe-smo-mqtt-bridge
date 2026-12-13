@@ -16,7 +16,8 @@ value is confirmed, and every entity tells input from holding registers.
 ### Added
 
 - **`modbus_register_type` attribute** (`input` or `holding`). Input and
-  holding registers have overlapping numbers (74 exist in both), so
+  holding registers have overlapping numbers (74 exist in both in
+  `all_points_en.json`, 96 in an S1155 dump), so
   `modbus_register` alone didn't identify a register — e.g. 1078 is input
   "More hot water status" and holding "Defrosting time FLM 3". With both,
   an entity of the Modbus integration (30001 + n / 40001 + n) maps to its
@@ -59,14 +60,15 @@ value is confirmed, and every entity tells input from holding registers.
 - **Inverter fault reset (257), Initiate inverter (4908) and Force
   initiated inverter (4909) are read-only sensors.** Trigger registers with
   no declared range, so they were -100–100 numbers where a stray value could
-  start an inverter action. The old `number` entities are replaced by
-  `sensor`s.
+  start an inverter action. This is a deliberate safety choice, not a
+  finding that they aren't writable: no write has been tried. The old
+  `number` entities are replaced by `sensor`s.
 
 - **A write that never reads back says what the controller did.** When the
   API accepted a write but no read-back matched within the hold, the warning
   said "the write executor may be stuck". Now, with the written value and
   the value read: if the controller still reads what it read before the
-  write, a warning says it didn't keep the value (4564 "More hot water" on
+  write, an INFO line says it didn't keep the value (4564 "More hot water" on
   an S1155 in hot water mode Large, where the function is unavailable); if
   it reads something else,
   an info line says the controller adjusted it or the value moved on since

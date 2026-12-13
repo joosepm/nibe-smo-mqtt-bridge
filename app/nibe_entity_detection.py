@@ -1418,8 +1418,9 @@ SAFETY_READ_ONLY_POINTS: frozenset[int] = frozenset(
         4030,
         # Inverter fault reset, Initiate inverter, Force initiated inverter —
         # trigger registers with no declared range (shown as -100..100
-        # numbers), never written on a live unit; a stray slider value could
-        # start an inverter action.
+        # numbers). A deliberate safety choice, not a finding that they aren't
+        # writable: what a write starts is undocumented and untested, and a
+        # stray slider value could start an inverter action.
         257,
         4908,
         4909,

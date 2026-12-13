@@ -713,7 +713,7 @@ Flagged `isWritable: false` by the firmware, and on an S1155 the controller answ
 
 ### Registers 257, 4908, 4909 — Inverter fault reset, Initiate inverter, Force initiated inverter
 
-Trigger registers for the compressor's inverter. The firmware declares no range for them (minimum equals maximum), so as numbers they would get the bridge's ±100 fallback slider, and what a written value starts is undocumented. They have never been written on a live unit; an inverter fault is reset at the display. Shown as read-only sensors.
+Trigger registers for the compressor's inverter. The firmware declares no range for them (minimum equals maximum), so as numbers they would get the bridge's ±100 fallback slider, and what a written value starts is undocumented. Showing them as read-only sensors is a deliberate safety choice, not a finding that they aren't writable: they are holding registers, the firmware flags 257 as writable, and no write has been tried on a live unit. An inverter fault can be reset at the display.
 
 ---
 

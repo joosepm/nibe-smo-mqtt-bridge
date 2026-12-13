@@ -231,8 +231,9 @@ button whose every use ended in "Write Failed", and the other 15 as
 read-only sensors.
 
 Writability is judged per REST point, never per Modbus register number.
-Input and holding registers have separate Modbus address spaces, and 74
-register numbers appear in both. Modbus 22, for example, is input point 25
+Input and holding registers have separate Modbus address spaces, and many
+register numbers appear in both: 74 in `all_points_en.json` (SMO S40), 96 in
+the S1155 dump. Modbus 22, for example, is input point 25
 "Collector out (AZ10-BT27)" and holding point 3478 "Reset alarm".
 
 ## A restarting controller serves a partial point list
