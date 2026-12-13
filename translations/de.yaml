@@ -168,7 +168,7 @@ configuration:
       akzeptieren — dies ist die Standardeinstellung und in einem
       vertrauenswürdigen Heimnetzwerk akzeptabel, bedeutet aber, dass
       ein Man-in-the-Middle-Angriff in Ihrem LAN den Datenverkehr zum
-      Regler abfangen könnte. Beispiel: /ssl/nibe-ca.pem
+      Regler abfangen könnte. Beispiel: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -188,7 +188,7 @@ configuration:
       lassen, um den System-CA-Speicher zu verwenden, was für Broker mit
       einem von einer öffentlichen CA signierten Zertifikat korrekt ist.
       Setzen Sie dies, wenn Ihr Broker ein selbstsigniertes oder privat
-      signiertes Zertifikat verwendet. Beispiel: /ssl/mqtt-ca.pem
+      signiertes Zertifikat verwendet. Beispiel: /homeassistant/mqtt-ca.pem
 
 # Value mapping translations for nibe_entity_detection.py's hardcoded
 # VALUE_MAPPINGS labels (English is the canonical source) — see

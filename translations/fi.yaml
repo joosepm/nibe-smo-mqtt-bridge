@@ -164,7 +164,7 @@ configuration:
       varmenteen ilman todennusta — tämä on oletusarvo ja hyväksyttävää
       luotetussa kotiverkossa, mutta tarkoittaa, että
       man-in-the-middle-hyökkäys lähiverkossasi voisi siepata ohjaimen
-      liikenteen. Esimerkki: /ssl/nibe-ca.pem
+      liikenteen. Esimerkki: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -184,7 +184,7 @@ configuration:
       CA:n allekirjoittamalla varmenteella varustetuille välittäjille.
       Aseta tämä, jos välittäjäsi käyttää itse allekirjoitettua tai
       yksityisesti allekirjoitettua varmennetta.
-      Esimerkki: /ssl/mqtt-ca.pem
+      Esimerkki: /homeassistant/mqtt-ca.pem
 
 # Value mapping translations for nibe_entity_detection.py's hardcoded
 # VALUE_MAPPINGS labels (English is the canonical source) — see

@@ -148,7 +148,7 @@ configuration:
       умолчанию, допустимое в доверенной домашней сети, но атака
       "человек посередине" в локальной сети могла бы перехватить трафик
       контроллера.
-      Пример: /ssl/nibe-ca.pem
+      Пример: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -166,7 +166,7 @@ configuration:
       хранилище CA — это подходит для брокеров с сертификатом, подписанным
       публичным центром сертификации. Укажите его, если брокер использует
       самоподписанный или частно подписанный сертификат.
-      Пример: /ssl/mqtt-ca.pem
+      Пример: /homeassistant/mqtt-ca.pem
 # Only labels NIBE's Russian installer manuals (VVM S320 IHB RU 2327-1,
 # SMO S40 IHB RU 2515-3) name; any other label stays English.
 value_mappings:

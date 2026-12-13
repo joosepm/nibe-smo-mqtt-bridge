@@ -147,7 +147,7 @@ configuration:
       krmilnika sprejme brez preverjanja — to je privzeto in sprejemljivo v
       zaupanja vrednem domačem omrežju, vendar bi lahko napad s posrednikom v
       lokalnem omrežju prestregel promet krmilnika.
-      Primer: /ssl/nibe-ca.pem
+      Primer: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -165,7 +165,7 @@ configuration:
       pravilno za posrednike s potrdilom, ki ga je podpisal javni overitelj.
       Nastavite jo, če posrednik uporablja samopodpisano ali zasebno
       podpisano potrdilo.
-      Primer: /ssl/mqtt-ca.pem
+      Primer: /homeassistant/mqtt-ca.pem
 # Only labels NIBE's Slovenian installer manual (SMO S40 IHB SL 2515-3)
 # names; any other label stays English.
 value_mappings:

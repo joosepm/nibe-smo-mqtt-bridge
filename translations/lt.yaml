@@ -149,7 +149,7 @@ configuration:
       pasirašytas sertifikatas — tai numatytoji reikšmė, priimtina patikimame
       namų tinkle, tačiau tarpininko ataka vietiniame tinkle galėtų
       perimti valdiklio srautą.
-      Pavyzdys: /ssl/nibe-ca.pem
+      Pavyzdys: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -167,7 +167,7 @@ configuration:
       tai tinka tarpininkams su viešosios sertifikavimo įstaigos pasirašytu
       sertifikatu. Nustatykite, jei tarpininkas naudoja savarankiškai arba
       privačiai pasirašytą sertifikatą.
-      Pavyzdys: /ssl/mqtt-ca.pem
+      Pavyzdys: /homeassistant/mqtt-ca.pem
 # Only labels NIBE's Lithuanian installer manual (VVM S320 IHB LT 2327-1)
 # names; any other label stays English.
 value_mappings:

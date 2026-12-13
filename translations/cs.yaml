@@ -153,7 +153,7 @@ configuration:
       vestavěného samopodepsaného certifikátu řídicí jednotky bez ověření
       — toto je výchozí chování a je přijatelné v důvěryhodné domácí síti,
       ale znamená to, že útok typu man-in-the-middle ve vaší LAN by mohl
-      zachytit provoz řídicí jednotky. Příklad: /ssl/nibe-ca.pem
+      zachytit provoz řídicí jednotky. Příklad: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -172,7 +172,7 @@ configuration:
       systémového úložiště CA, což je správné pro brokery s certifikátem
       podepsaným veřejnou CA. Nastavte toto, pokud váš broker používá
       samopodepsaný nebo soukromě podepsaný certifikát.
-      Příklad: /ssl/mqtt-ca.pem
+      Příklad: /homeassistant/mqtt-ca.pem
 
 # Value mapping translations for nibe_entity_detection.py's hardcoded
 # VALUE_MAPPINGS labels (English is the canonical source) — see

@@ -8,11 +8,13 @@ and gives a single place to fix or extend them.
 
 Nothing in this module holds state or imports from the rest of the bridge,
 and nothing performs I/O except atomic_write_text — the one file-writing
-helper, shared by every module that persists to /data.
+helper, shared by every module that persists to /data — and
+device_cert_name, which reads the configured nibe_ca_cert.
 """
 
 import contextlib
 import os
+import ssl
 import tempfile
 import time
 from typing import Any
@@ -24,6 +26,44 @@ from typing import Any
 # "Test API Connection" diagnostic), so the diagnostic's TLS compatibility
 # can't silently drift from what the real connection actually accepts.
 TLS_COMPAT_CIPHERS = "DEFAULT@SECLEVEL=1"
+
+
+def device_cert_name(ca_cert_path: str) -> str | None:
+    """Common name of the certificate in *ca_cert_path* when the file holds
+    exactly one certificate, that certificate is not a CA (basicConstraints
+    CA:FALSE or absent) and it names no host (no subjectAltName); else None.
+
+    The Nibe controller serves a self-signed certificate (O=NIBE,
+    CN=<serial number>) with no subjectAltName, so it matches neither the
+    host name nor the IP address the bridge connects to. Configured as
+    nibe_ca_cert it is the only trust anchor, which pins that exact
+    certificate: the TLS handshake still fails for any other certificate,
+    so skipping the host name check loses nothing. A certificate that does
+    carry a subjectAltName, a CA certificate and a bundle of several
+    certificates all return None and keep the normal host name check.
+
+    Returns None as well when the file can't be read or parsed — the
+    verifying context then fails loudly at load or handshake time instead.
+    """
+    try:
+        store = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        store.load_verify_locations(cafile=ca_cert_path)
+        stats = store.cert_store_stats()
+        if stats["x509"] != 1 or stats["x509_ca"] != 0:
+            return None
+        # Stdlib's PEM decoder for a single certificate (private, but present
+        # in every CPython 3 release and used by its own test suite); avoids a
+        # dependency on the cryptography package for one field.
+        info = ssl._ssl._test_decode_cert(ca_cert_path)  # type: ignore[attr-defined]
+    except (OSError, ssl.SSLError, ValueError):
+        return None
+    if info.get("subjectAltName"):
+        return None
+    for rdn in info.get("subject", ()):
+        for key, value in rdn:
+            if key == "commonName" and value:
+                return str(value)
+    return None
 
 
 def as_object(value: Any) -> dict:

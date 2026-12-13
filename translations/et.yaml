@@ -140,12 +140,16 @@ configuration:
       Valikuline. Absoluutne tee PEM-vormingus CA-sertifikaadi failini, mida
       kasutatakse Nibe kontrolleri HTTPS-sertifikaadi kontrollimiseks.
       Määramisel lülitatakse kõigi kontrollerile suunatud API-päringute jaoks
-      sisse täielik TLS-ahela ja hostinime kontroll. Jätke tühjaks, et
+      sisse täielik TLS-ahela ja hostinime kontroll. Sobib ka kontrolleri
+      enda iseallkirjastatud sertifikaat (salvestatud käsuga openssl
+      s_client -showcerts): see sisaldab ainult kontrolleri seerianumbrit,
+      seega seob sild ühenduse täpselt selle sertifikaadiga ja jätab
+      hostinime kontrolli vahele. Jätke tühjaks, et
       aktsepteerida kontrolleri sisseehitatud iseallkirjastatud sertifikaati
       ilma kontrollita — see on vaikimisi ja usaldusväärses koduvõrgus
       vastuvõetav, kuid tähendab, et vahendajarünnak kohtvõrgus võiks
       kontrolleri liiklust pealt kuulata.
-      Näide: /ssl/nibe-ca.pem
+      Näide: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -163,7 +167,7 @@ configuration:
       süsteemi CA-hoidlat, mis sobib avaliku sertifitseerimisasutuse
       allkirjastatud sertifikaadiga maakleritele. Määrake see, kui maakler
       kasutab iseallkirjastatud või privaatselt allkirjastatud sertifikaati.
-      Näide: /ssl/mqtt-ca.pem
+      Näide: /homeassistant/mqtt-ca.pem
 # Only labels NIBE's Estonian installer manuals (VVM S320 IHB ET 2327-1,
 # SMO S40 IHB ET 2515-3) name; any other label stays English.
 value_mappings:

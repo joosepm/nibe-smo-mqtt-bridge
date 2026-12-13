@@ -2022,6 +2022,17 @@ class TestBuildSslContext(unittest.TestCase):
         ctx = _build_ssl_context("/nonexistent/ca.crt")
         self.assertEqual(ctx.verify_mode, ssl.CERT_NONE)
 
+    def test_nonexistent_ca_path_is_named_in_a_warning(self):
+        from generate_nibe_mqtt import _build_ssl_context
+
+        with self.assertLogs("nibe.startup", level="WARNING") as cm:
+            _build_ssl_context("/ssl/nibe-ca.pem")
+        self.assertEqual(len(cm.records), 1)
+        message = cm.records[0].getMessage()
+        self.assertIn("nibe_ca_cert file /ssl/nibe-ca.pem not found", message)
+        self.assertIn("verification is DISABLED", message)
+        self.assertIn("/homeassistant", message)
+
     def test_no_ca_cert_widens_cipher_and_version_compatibility(self):
         """Regression: the self-signed branch must relax the minimum TLS
         version and cipher security level to stay compatible with the Nibe
@@ -2094,6 +2105,42 @@ class TestBuildSslContext(unittest.TestCase):
                 for msg in cm.output
             )
         )
+
+    def test_pinned_device_cert_verifies_without_host_name_check(self):
+        """The controller's own cert (no subjectAltName) as nibe_ca_cert:
+        verification stays on, only the host name check is off, and the old
+        TLS stack's compatibility widening is kept."""
+        import tempfile
+
+        from conftest import make_test_cert
+        from generate_nibe_mqtt import _build_ssl_context
+
+        with tempfile.TemporaryDirectory() as d:
+            cert, _ = make_test_cert(d, "dev", "06500000000003")
+            with self.assertLogs("nibe.startup", level="INFO") as cm:
+                ctx = _build_ssl_context(cert)
+        self.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
+        self.assertIs(ctx.check_hostname, False)
+        self.assertEqual(ctx.minimum_version, ssl.TLSVersion.MINIMUM_SUPPORTED)
+        self.assertTrue(
+            any(
+                "pinned to the device certificate" in m and "CN=06500000000003" in m
+                for m in cm.output
+            )
+        )
+
+    def test_ca_cert_branch_sets_compat_cipher_string(self):
+        import tempfile
+
+        from conftest import make_test_cert
+        from generate_nibe_mqtt import _build_ssl_context
+        from nibe_utils import TLS_COMPAT_CIPHERS
+
+        with tempfile.TemporaryDirectory() as d:
+            cert, _ = make_test_cert(d, "dev", "06500000000003")
+            with patch("ssl.SSLContext.set_ciphers") as mock_set_ciphers:
+                _build_ssl_context(cert)
+        mock_set_ciphers.assert_called_once_with(TLS_COMPAT_CIPHERS)
 
     def test_never_raises_for_none_or_nonexistent_path(self):
         from generate_nibe_mqtt import _build_ssl_context

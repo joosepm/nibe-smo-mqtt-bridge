@@ -147,7 +147,7 @@ configuration:
       сертифікат контролера без перевірки — це типове значення, прийнятне в
       довіреній домашній мережі, але атака "людина посередині" в локальній
       мережі могла б перехопити трафік контролера.
-      Приклад: /ssl/nibe-ca.pem
+      Приклад: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -165,7 +165,7 @@ configuration:
       системне сховище CA — це підходить для брокерів із сертифікатом,
       підписаним публічним центром сертифікації. Укажіть його, якщо брокер
       використовує самопідписаний або приватно підписаний сертифікат.
-      Приклад: /ssl/mqtt-ca.pem
+      Приклад: /homeassistant/mqtt-ca.pem
 # Only labels NIBE's Ukrainian installer manual (SMO S40 IHB UK 2515-2)
 # names; any other label stays English.
 value_mappings:

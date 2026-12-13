@@ -346,6 +346,68 @@ class TestTlsCertificateValidationAgainstARealServer:
             thread.join(timeout=5)
 
 
+class TestPinnedDeviceCertificateAgainstARealServer:
+    """nibe_ca_cert set to the controller's own self-signed cert (CN=serial,
+    no subjectAltName, CA:FALSE): accepted although it names neither the
+    host nor the IP, and an impostor with the same CN is still rejected."""
+
+    def _serve(self, cert: str, key: str):
+        class _Handler(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                body = b'{"product": {"serialNumber": "PINNED"}}'
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args: Any) -> None:
+                pass
+
+        server = _StubServer(("127.0.0.1", 0), _Handler)
+        server_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        server_ctx.load_cert_chain(certfile=cert, keyfile=key)
+        server.socket = server_ctx.wrap_socket(server.socket, server_side=True)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        return server, thread
+
+    def _fetch(self, served: tuple[str, str], pinned: str) -> NibeApiClient:
+        from generate_nibe_mqtt import _build_ssl_context
+
+        server, thread = self._serve(*served)
+        try:
+            host, port = server.server_address[:2]
+            client = NibeApiClient(
+                base_url=f"https://{host}:{port}",
+                auth="Basic dGVzdA==",
+                ssl_context=_build_ssl_context(pinned),
+            )
+            client.result = client.fetch_device_info()  # type: ignore[attr-defined]
+            return client
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+
+    def test_pinned_device_cert_is_accepted(self, tmp_path) -> None:
+        from conftest import make_test_cert
+
+        dev = make_test_cert(tmp_path, "dev", "06500000000003")
+        client = self._fetch(dev, dev[0])
+        assert client.result == {"product": {"serialNumber": "PINNED"}}  # type: ignore[attr-defined]
+        assert client.last_error is None
+
+    def test_impostor_with_the_same_common_name_is_rejected(self, tmp_path) -> None:
+        from conftest import make_test_cert
+
+        dev = make_test_cert(tmp_path, "dev", "06500000000003")
+        fake = make_test_cert(tmp_path, "fake", "06500000000003")
+        client = self._fetch(fake, dev[0])
+        assert client.result is None  # type: ignore[attr-defined]
+        assert client.last_error is not None
+
+
 @pytest.fixture
 def stub_device():
     device = _StubNibeDevice()

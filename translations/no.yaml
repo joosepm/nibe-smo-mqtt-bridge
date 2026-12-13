@@ -156,7 +156,7 @@ configuration:
       sertifikat uten verifisering — dette er standard og akseptabelt på
       et pålitelig hjemmenettverk, men betyr at et
       man-in-the-middle-angrep på LAN-et ditt kan avlytte trafikk til
-      styringsenheten. Eksempel: /ssl/nibe-ca.pem
+      styringsenheten. Eksempel: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -175,7 +175,7 @@ configuration:
       CA-lager, som er riktig for brokere med et sertifikat signert av
       en offentlig CA. Sett dette hvis brokeren din bruker et
       selvsignert eller privat signert sertifikat.
-      Eksempel: /ssl/mqtt-ca.pem
+      Eksempel: /homeassistant/mqtt-ca.pem
 
 # Value mapping translations for nibe_entity_detection.py's hardcoded
 # VALUE_MAPPINGS labels (English is the canonical source) — see
