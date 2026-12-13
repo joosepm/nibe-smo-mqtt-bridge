@@ -83,6 +83,8 @@ from nibe_caching import LRUCache
 from nibe_dynamic_map import DynamicPointEntry, DynamicPointMap
 from nibe_entity_detection import (
     MODES,
+    UNSET_AT_MAX_POINTS,
+    UNSET_MAX_VALUE,
     apply_divisor,
     apply_metadata_overrides,
     clean_string,
@@ -2241,8 +2243,11 @@ class EntityManager:
             "u32": 4294967295,
         }
         variable_size = metadata.get("variableSize", "")  # pragma: no mutate
-        if variable_size in sentinel_values and raw_value == sentinel_values[variable_size]:
-            # Sentinel means "sensor not connected / no valid value".
+        if (variable_size in sentinel_values and raw_value == sentinel_values[variable_size]) or (
+            point_id in UNSET_AT_MAX_POINTS and raw_value == UNSET_MAX_VALUE
+        ):
+            # Sentinel means "sensor not connected / no valid value" (or, for
+            # UNSET_AT_MAX_POINTS, "never set").
             # Publish offline so HA shows the entity as unavailable rather
             # than a misleading zero value regardless of entity type.
             self._publish_availability(entity_info, "offline")

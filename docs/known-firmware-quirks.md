@@ -640,3 +640,21 @@ hot water demand, against about 2.1–2.3 kW measured by the solar inverter
 and shown in myUplink (yozik04/nibe issue #290). The bridge publishes the
 controller's value unchanged.
 
+## The same quantity at two points
+
+Some points share a title, and a few of them carry the same value. On an
+S1155, "Priority" exists twice: 1758 (Modbus input 1028) and 55000
+(Modbus input 3804). Over seven days their changes came within
+0.01 s of each other, with one exception: once, between hot water and
+heating, 55000 read Off for 29 s while 1758 went straight to Heating. So
+they aren't strictly one register. The bridge publishes both, as
+`sensor.nibe_s1155_priority` (55000) and `sensor.nibe_s1155_priority_2`
+(1758).
+
+Other same-title pairs on that unit — "Current power" (29291 in kW, 6002 in
+W), "Power (EB105-EP15)" (2975, 2989), "Speed, circulation pump, standby
+mode (EB100)" (4788, 30001) — read 0 throughout, so whether they're
+duplicates can't be told there. The two "Current power" points don't show
+the internal additional heat: they stayed 0 while "Power internal
+additional heat" (1756) read 2 kW (10.11, 18.11 and 23.11.2026).
+
