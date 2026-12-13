@@ -4785,7 +4785,7 @@ class TestSafetyReadOnlyPoints(unittest.TestCase):
     def test_listed_points_are_read_only_sensors(self):
         from nibe_entity_detection import detect_entity_type, is_writable_point
 
-        for pid in (55749, 55884, 4030, 257, 4908, 4909, 26817, 26840):
+        for pid in (55749, 55884, 4030, 257, 4908, 4909, 3754, 22150, 1948, 26817, 26840):
             point = self._holding(pid)
             self.assertEqual(detect_entity_type(point), ("sensor", "diagnostic"), pid)
             self.assertFalse(is_writable_point(point["metadata"], pid), pid)
@@ -4793,7 +4793,9 @@ class TestSafetyReadOnlyPoints(unittest.TestCase):
     def test_the_list_is_exactly_the_documented_registers(self):
         from nibe_entity_detection import SAFETY_READ_ONLY_POINTS
 
-        expected = {55749, 55884, 4030, 257, 4908, 4909} | set(range(26817, 26841))
+        expected = {55749, 55884, 4030, 257, 4908, 4909, 3754, 22150, 1948} | set(
+            range(26817, 26841)
+        )
         self.assertEqual(set(SAFETY_READ_ONLY_POINTS), expected)
 
     def test_other_holding_registers_stay_writable(self):
@@ -4879,6 +4881,24 @@ class TestGroundSourceS1155Points(unittest.TestCase):
             self.assertEqual(detect_entity_type(point)[0], "select", pid)
             self.assertEqual(get_entity_options(pid, ""), options, pid)
             self.assertEqual(mapping_status(pid), status, pid)
+
+    def test_holiday_status_is_a_read_only_status(self):
+        """1948 (menu 6.1) was a -100..100 number; it stays -1 with no holiday
+        and with a future one entered, so it is a read-only status."""
+        from nibe_entity_detection import (
+            detect_entity_type,
+            get_value_mapping,
+            is_writable_point,
+            mapping_status,
+        )
+
+        point = self._point(
+            1948, "Holiday function status", "MODBUS_HOLDING_REGISTER", "s8", -100, 100
+        )
+        self.assertEqual(detect_entity_type(point)[0], "sensor")
+        self.assertFalse(is_writable_point(point["metadata"], 1948))
+        self.assertEqual(get_value_mapping(1948, point), {-1: "No active holiday"})
+        self.assertEqual(mapping_status(1948), "partial")
 
     def test_more_hot_water_is_a_duration_select(self):
         """4564 "More hot water" (menu 2.1) declares a degenerate range and no
