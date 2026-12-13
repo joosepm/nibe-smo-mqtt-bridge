@@ -640,3 +640,14 @@ hot water demand, against about 2.1–2.3 kW measured by the solar inverter
 and shown in myUplink (yozik04/nibe issue #290). The bridge publishes the
 controller's value unchanged.
 
+## Power limitation turns off at a controller restart
+
+32824 "Power limitation activation" is off after every controller restart,
+whatever it was before (S1155, 30.11 and 02.12.2026; the second time a
+planned restart with nothing else writing). It is a REST-only point
+(`MODBUS_NO_REGISTER`) and no display menu shows it, so nothing on the unit
+holds it. While it is off the controller doesn't serve 32825 "Power
+limitation value", so that entity disappears; switched back on, 32825
+returns at 4.2 kW, not the value set before. No other setting changed across
+the restart (a before/after snapshot of every point). Anything that relies on
+the limit has to switch 32824 back on, then write the limit.

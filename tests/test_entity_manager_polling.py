@@ -666,6 +666,32 @@ class TestFetchBulkDataBadResponse(unittest.TestCase):
             em._fetch_bulk_data()
         mock_fail.assert_called_once_with("Connection refused")
 
+    def test_failed_request_is_not_warned_about_twice(self):
+        """A request that failed was already warned about by nibe.api with
+        its cause; the bulk fetch adds only a debug line, not a second
+        warning about a "NoneType" response."""
+        em = _make_em()
+        em._api.fetch_bulk_points.return_value = None
+        em._api.last_error = "[Errno -2] Name does not resolve"
+        with (
+            patch.object(em, "_handle_api_failure"),
+            self.assertLogs("nibe.discovery", level="DEBUG") as logs,
+        ):
+            em._fetch_bulk_data()
+        self.assertEqual([r.levelname for r in logs.records], ["DEBUG"])
+        self.assertIn("Name does not resolve", logs.output[0])
+
+    def test_unexpected_response_type_still_warns(self):
+        em = _make_em()
+        em._api.fetch_bulk_points.return_value = []
+        em._api.last_error = None
+        with (
+            patch.object(em, "_handle_api_failure"),
+            self.assertLogs("nibe.discovery", level="WARNING") as logs,
+        ):
+            em._fetch_bulk_data()
+        self.assertIn("unexpected response type (list)", logs.output[0])
+
 
 class TestFetchBulkDataHttpErrors(unittest.TestCase):
     """_fetch_bulk_data handles HTTPError and generic exceptions."""
