@@ -9,10 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Hot water observations from an S1155 (ground source with a hot water tank):
-two hot water status sensors get value labels, the priority's hot water
-value is confirmed, and every entity tells input from holding registers.
-
 ### Added
 
 - **`nibe_ca_cert` accepts the controller's own self-signed certificate.**
@@ -24,47 +20,8 @@ value is confirmed, and every entity tells input from holding registers.
   (`--connect-to`). The verified path also keeps the TLS version and cipher
   compatibility widening the unverified path already had, for the
   controller's old TLS stack.
-- **`modbus_register_type` attribute** (`input` or `holding`). Input and
-  holding registers have overlapping numbers (74 exist in both in
-  `all_points_en.json`, 96 in an S1155 dump), so
-  `modbus_register` alone didn't identify a register — e.g. 1078 is input
-  "More hot water status" and holding "Defrosting time FLM 3". With both,
-  an entity of the Modbus integration (30001 + n / 40001 + n) maps to its
-  bridge entity exactly.
 
 ### Changed
-
-- **"Current hot water mode controlled by" (250) and "Current hot water
-  mode" (1777) show what controls the hot water.** 250: Hot water mode,
-  Smart control, Periodic increase, Temp. more hot water (AUX), Blocked
-  (AUX); 1777: Blocked, Small, Medium, Large, Periodic increase. Observed
-  on an S1155 over six weeks, each value against what the unit did; marked
-  `partial`, as 250 also showed 7 and 15 briefly. They were plain numbers,
-  and they are the only points that show a hot water block or more hot
-  water request through an AUX input, or a periodic increase in progress.
-
-- **"Block freq 1 / 2 activated" (4964 / 4963) are switches**, not 0–1
-  numbers: the internal compressor's blocked-frequency bands on an S1155.
-  As numbers, switching a band on opened no scan window, so the band's
-  start and stop frequencies (4966 / 4968), which the controller serves
-  only while the band is on, were indexed as permanent points and got no
-  entities; as switches they are learned as the band's dynamic points.
-
-- **Priority (1758, 55000): Hot water confirmed** on an S1155, in step with
-  the hot water diverter valve. Pool is still unobserved, so the mapping
-  stays `partial`.
-
-- **"More hot water (Number of minutes)" (4030) is a read-only sensor.** The
-  controller answers every write with HTTP 400 and the firmware flags it
-  not writable; as a number it offered a control that always failed. The
-  old `number` entity is replaced by a `sensor`.
-
-- **"More hot water" (4564) is a select: Off, 3 h, 6 h, 12 h, 24 h, 48 h.**
-  It holds menu 2.1's duration in hours (each value read off an S1155's
-  display) and declares no range, so it was a -100–100 number. It only
-  works outside hot water demand Large: there the controller locks the
-  menu and drops a write it has accepted. The old `number` entity is
-  replaced by a `select`.
 
 - **Shunt operating mode of climate systems 5–8 (242–245) has labels**:
   Inactive / Off / Opening / Closing, the codes of systems 2–4 (on an S1155
@@ -74,13 +31,6 @@ value is confirmed, and every entity tells input from holding registers.
 
 - **A manual hourly price never entered (26817–26840) is unavailable**
   instead of 2147483647, the register maximum the controller reports for it.
-
-- **Inverter fault reset (257), Initiate inverter (4908) and Force
-  initiated inverter (4909) are read-only sensors.** Trigger registers with
-  no declared range, so they were -100–100 numbers where a stray value could
-  start an inverter action. This is a deliberate safety choice, not a
-  finding that they aren't writable: no write has been tried. The old
-  `number` entities are replaced by `sensor`s.
 
 - **Operating mode heating medium pump (3752) is a select: Intermittent /
   Auto** (10 / 40), as an S1155 shows them in menu 7.1.2.1; it was a 10–40
@@ -115,6 +65,83 @@ value is confirmed, and every entity tells input from holding registers.
   which read like a malformed reply and hid the cause. That line is now
   debug-level for a failed request; a reply of the wrong type still warns.
 
+### Fixed
+
+- **A `nibe_ca_cert` file that doesn't exist is named in the log.** The
+  bridge fell back to an unverified connection with the same message as
+  when the option is blank. The documentation and option help also gave
+  `/ssl/...` as the example path, which the add-on has no access to; it is
+  now `/homeassistant/...`, Home Assistant's config folder.
+
+---
+
+## [1.5.0] — 2026-12-13
+
+Hot water observations from an S1155 (ground source with a hot water tank):
+two hot water status sensors get value labels, the priority's hot water
+value is confirmed, and every entity tells input from holding registers.
+
+Seven points change entity type: 4564 becomes a select, 4030, 257, 4908 and
+4909 sensors, and 4964 and 4963 switches. The bridge removes the old
+entities by itself, but an automation, script or dashboard that refers to
+one of them by its old entity id needs updating. Menus mode needs a
+mode off and on round trip to show the new menu 2.1 setting.
+
+### Added
+
+- **`modbus_register_type` attribute** (`input` or `holding`). Input and
+  holding registers have overlapping numbers (74 exist in both in
+  `all_points_en.json`, 96 in an S1155 dump), so
+  `modbus_register` alone didn't identify a register — e.g. 1078 is input
+  "More hot water status" and holding "Defrosting time FLM 3". With both,
+  an entity of the Modbus integration (30001 + n / 40001 + n) maps to its
+  bridge entity exactly.
+
+### Changed
+
+- **Menus mode, menu 2.1 More hot water** lists the setting itself (4564:
+  Off, 3, 6, 12, 24 or 48 h), and "minutes remaining" (4030) is labelled
+  read-only.
+
+- **"Current hot water mode controlled by" (250) and "Current hot water
+  mode" (1777) show what controls the hot water.** 250: Hot water mode,
+  Smart control, Periodic increase, Temp. more hot water (AUX), Blocked
+  (AUX); 1777: Blocked, Small, Medium, Large, Periodic increase. Observed
+  on an S1155 over six weeks, each value against what the unit did; marked
+  `partial`, as 250 also showed 7 and 15 briefly. They were plain numbers,
+  and they are the only points that show a hot water block or more hot
+  water request through an AUX input, or a periodic increase in progress.
+
+- **"Block freq 1 / 2 activated" (4964 / 4963) are switches**, not 0–1
+  numbers: the internal compressor's blocked-frequency bands on an S1155.
+  As numbers, switching a band on opened no scan window, so the band's
+  start and stop frequencies (4966 / 4968), which the controller serves
+  only while the band is on, were indexed as permanent points and got no
+  entities; as switches they are learned as the band's dynamic points.
+
+- **Priority (1758, 55000): Hot water confirmed** on an S1155, in step with
+  the hot water diverter valve. Pool is still unobserved, so the mapping
+  stays `partial`.
+
+- **"More hot water (Number of minutes)" (4030) is a read-only sensor.** The
+  controller answers every write with HTTP 400 and the firmware flags it
+  not writable; as a number it offered a control that always failed. The
+  old `number` entity is replaced by a `sensor`.
+
+- **"More hot water" (4564) is a select: Off, 3 h, 6 h, 12 h, 24 h, 48 h.**
+  It holds menu 2.1's duration in hours (each value read off an S1155's
+  display) and declares no range, so it was a -100–100 number. It only
+  works outside hot water demand Large: there the controller locks the
+  menu and drops a write it has accepted. The old `number` entity is
+  replaced by a `select`.
+
+- **Inverter fault reset (257), Initiate inverter (4908) and Force
+  initiated inverter (4909) are read-only sensors.** Trigger registers with
+  no declared range, so they were -100–100 numbers where a stray value could
+  start an inverter action. This is a deliberate safety choice, not a
+  finding that they aren't writable: no write has been tried. The old
+  `number` entities are replaced by `sensor`s.
+
 - **A write that never reads back says what the controller did.** When the
   API accepted a write but no read-back matched within the hold, the warning
   said "the write executor may be stuck". Now, with the written value and
@@ -128,14 +155,6 @@ value is confirmed, and every entity tells input from holding registers.
   back as 4). The executor
   warning stays for a write that started and never returned. A matching
   read-back ("confirmed by API") is logged at INFO, not DEBUG.
-
-### Fixed
-
-- **A `nibe_ca_cert` file that doesn't exist is named in the log.** The
-  bridge fell back to an unverified connection with the same message as
-  when the option is blank. The documentation and option help also gave
-  `/ssl/...` as the example path, which the add-on has no access to; it is
-  now `/homeassistant/...`, Home Assistant's config folder.
 
 ---
 

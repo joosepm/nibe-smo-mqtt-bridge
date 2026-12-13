@@ -564,11 +564,19 @@ flowchart TD
     Q1 -->|"yes"| Q2{"read-back equals<br/>the written value?"}
     Q2 -->|"yes"| CONF["confirmed by API<br/>pending entry removed"]
     Q2 -->|"no"| Q3{"older than _STALE_WRITE_AGE_S<br/>since the worker started it?"}
-    Q3 -->|"yes"| EVICT["warning, pending entry evicted"]
+    Q3 -->|"yes"| Q4{"did the API accept<br/>the write?"}
     Q3 -->|"no"| HOLD["held back<br/>requested value stays shown"]
+    Q4 -->|"no, the worker never returned"| EVICT1["WARNING: write executor may be stuck<br/>pending entry evicted"]
+    Q4 -->|"yes"| Q5{"does the controller still<br/>read the pre-write value?"}
+    Q5 -->|"yes"| EVICT2["INFO: the controller didn't keep the value<br/>pending entry evicted"]
+    Q5 -->|"no"| EVICT3["INFO: adjusted by the controller,<br/>or the value moved on<br/>pending entry evicted"]
     CONF --> PUB
-    EVICT --> PUB
+    EVICT1 --> PUB
+    EVICT2 --> PUB
+    EVICT3 --> PUB
 ```
+
+Only a write that started and never returned is a warning. Where the API accepted the write but no read-back matched, the controller either kept its old value (4564 "More hot water" in hot water demand Large, where the function is unavailable) or changed it to something else (3823 "Max. internal additional heat" rounded to a heater step, 781 "Degree minutes" counting on): nothing the user can act on, so INFO.
 
 `optimistic: false` in the discovery config keeps HA following the bridge's state topic rather than the command payload. The bridge publishes the requested state at once rather than after the write, because HA's toggle flips back when the state hasn't followed within two seconds, and the controller takes about 1.5 s, sometimes more, to accept a write: publishing only after it made a switch go on, off and on again.
 
@@ -795,6 +803,11 @@ out to be sufficient. See [dev/e2e/README.md](dev/e2e/README.md).
   comment for what it covers. Consider extending it if new one-time setup
   steps get discovered the way tonight's Colima/`.venv-check`/`gh` gaps
   were (each found by hand, mid-session).
+- **Ground/water verification.** Mappings and values that are still
+  unconfirmed (pool, frost protection, PV operating modes, model codes,
+  shunt and ACS states) and the comparison with a Modbus integration's
+  history are tracked as a checklist in issue #162.
+
 Recently-closed items are folded into §4 (module reference) where the knowledge is permanently relevant.
 
 ---
