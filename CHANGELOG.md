@@ -25,7 +25,8 @@ value is confirmed, and every entity tells input from holding registers.
   compatibility widening the unverified path already had, for the
   controller's old TLS stack.
 - **`modbus_register_type` attribute** (`input` or `holding`). Input and
-  holding registers have overlapping numbers (74 exist in both), so
+  holding registers have overlapping numbers (74 exist in both in
+  `all_points_en.json`, 96 in an S1155 dump), so
   `modbus_register` alone didn't identify a register — e.g. 1078 is input
   "More hot water status" and holding "Defrosting time FLM 3". With both,
   an entity of the Modbus integration (30001 + n / 40001 + n) maps to its
@@ -77,8 +78,9 @@ value is confirmed, and every entity tells input from holding registers.
 - **Inverter fault reset (257), Initiate inverter (4908) and Force
   initiated inverter (4909) are read-only sensors.** Trigger registers with
   no declared range, so they were -100–100 numbers where a stray value could
-  start an inverter action. The old `number` entities are replaced by
-  `sensor`s.
+  start an inverter action. This is a deliberate safety choice, not a
+  finding that they aren't writable: no write has been tried. The old
+  `number` entities are replaced by `sensor`s.
 
 - **Operating mode heating medium pump (3752) is a select: Intermittent /
   Auto** (10 / 40), as an S1155 shows them in menu 7.1.2.1; it was a 10–40
@@ -117,7 +119,7 @@ value is confirmed, and every entity tells input from holding registers.
   API accepted a write but no read-back matched within the hold, the warning
   said "the write executor may be stuck". Now, with the written value and
   the value read: if the controller still reads what it read before the
-  write, a warning says it didn't keep the value (4564 "More hot water" on
+  write, an INFO line says it didn't keep the value (4564 "More hot water" on
   an S1155 in hot water mode Large, where the function is unavailable); if
   it reads something else,
   an info line says the controller adjusted it or the value moved on since
@@ -134,6 +136,32 @@ value is confirmed, and every entity tells input from holding registers.
   when the option is blank. The documentation and option help also gave
   `/ssl/...` as the example path, which the add-on has no access to; it is
   now `/homeassistant/...`, Home Assistant's config folder.
+
+---
+
+## [1.4.7] — 2026-12-12
+
+A wireless unit's humidity now reaches Home Assistant with a unit it accepts,
+whichever slot the unit has, and the MQTT client library moves to 2.2.
+
+### Changed
+
+- **The MQTT client library is paho-mqtt 2.2 (was 2.1), and PyYAML is at
+  least 6.0.4.** paho 2.2 fixes a keepalive disconnect on large payloads,
+  the inflight counter for QoS 2 messages, and several cases of corrupted or
+  malformed packets. Its one possible breaking change, some exceptions turning
+  from `ValueError` into `TypeError`, doesn't touch this code: the bridge only
+  calls `max_queued_messages_set` with a valid integer. Development and CI
+  dependencies are updated as well.
+
+### Fixed
+
+- **A wireless unit's humidity in any slot now gets a unit Home Assistant
+  accepts.** The firmware reports it as `%RH`, which HA rejects for a humidity
+  sensor. Only the THS-10's 50827 was fixed, by point id, so a CDS-10's 50826
+  (and any other slot) kept `%RH`. The bridge now publishes `%` for every
+  sensor that reports `%RH` and keeps the humidity device class. The THS-10's
+  50827 gains the class it lacked; its unit stays `%`.
 
 ---
 

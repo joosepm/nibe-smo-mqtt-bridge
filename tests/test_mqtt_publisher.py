@@ -361,15 +361,15 @@ class TestMqttDiscoveryPublisherInit(unittest.TestCase):
         """End-to-end: a freshly-constructed publisher (not a manually
         patched one) must still log the one-shot unit-override warning —
         proving _unit_override_warnings_issued really is a working set,
-        not None, right out of the constructor. Point 50827 is a real
-        UNIT_OVERRIDES entry (firmware '%RH' -> '%')."""
+        not None, right out of the constructor. Point 50825 is a real
+        UNIT_OVERRIDES entry (firmware reports no unit -> '%')."""
         from nibe_mqtt_publisher import resolve_unit
 
         pub = self._pub()
         with self.assertLogs("nibe.mqtt", level="DEBUG") as cm:
-            resolve_unit(50827, "%RH", "Humidity", pub._unit_override_warnings_issued)
-        self.assertTrue(any("50827" in msg for msg in cm.output))
-        self.assertIn(50827, pub._unit_override_warnings_issued)
+            resolve_unit(50825, "", "Humidity", pub._unit_override_warnings_issued)
+        self.assertTrue(any("50825" in msg for msg in cm.output))
+        self.assertIn(50825, pub._unit_override_warnings_issued)
 
 
 class TestDiscoveryConfigSnapshots(unittest.TestCase):
@@ -879,7 +879,7 @@ class TestEntityDetectionConstantsProperties(unittest.TestCase):
             self.assertIsInstance(unit, str, f"UNIT_OVERRIDES[{pid}]={unit!r} is not str")
 
     @given(_nibe_point_id)
-    @example(50827)  # THS-10 humidity: UNIT_OVERRIDES %RH→%
+    @example(50825)  # THS-10 accessory: UNIT_OVERRIDES ''→%
     @example(5110)  # ENTITY_TYPE_OVERRIDES switch
     @example(5214)  # ENTITY_TYPE_OVERRIDES switch
     @example(32824)  # ENTITY_TYPE_OVERRIDES switch
@@ -4651,14 +4651,25 @@ class TestResolveUnit(unittest.TestCase):
         self.assertEqual(unit, "")
         self.assertTrue(overridden)
 
-    def test_known_override_point_50827_thS10_humidity(self):
-        """Point 50827 (THS-10 humidity, real hardware on this installation)
-        — firmware reports '%RH', override forces it to '%'."""
+    def test_known_override_point_50825_ths10(self):
+        """Point 50825 (THS-10 accessory) — firmware reports no unit,
+        override forces it to '%'."""
         from nibe_mqtt_publisher import resolve_unit
 
-        unit, overridden = resolve_unit(50827, "%RH")
+        unit, overridden = resolve_unit(50825, "")
         self.assertEqual(unit, "%")
         self.assertTrue(overridden)
+
+    def test_humidity_points_need_no_override(self):
+        """A wireless unit's humidity point keeps the firmware's '%RH' here
+        whichever slot (point id) it has — ha_unit() maps it when published —
+        so none of 50826 (CDS-10), 50827 (THS-10) is a UNIT_OVERRIDES entry."""
+        from nibe_mqtt_publisher import resolve_unit
+
+        for point_id in (50826, 50827):
+            unit, overridden = resolve_unit(point_id, "%RH")
+            self.assertEqual(unit, "%RH")
+            self.assertFalse(overridden)
 
     def test_mojibake_unit_cleaned_even_without_override(self):
         """A point with no override but a mojibake-corrupted unit must
@@ -4917,9 +4928,9 @@ class TestResolveUnitWarningLogging(unittest.TestCase):
         warned = set()
         with patch.object(log_mqtt, "debug") as mock_warn:
             resolve_unit(4562, "%", "Manual pump speed", warned)
-            resolve_unit(50827, "%RH", "Humidity: ths-10", warned)
+            resolve_unit(50825, "", "THS-10 accessory", warned)
         self.assertEqual(mock_warn.call_count, 2)
-        self.assertEqual(warned, {4562, 50827})
+        self.assertEqual(warned, {4562, 50825})
 
     def test_non_overridden_point_never_logs(self):
         from nibe_mqtt_publisher import log_mqtt, resolve_unit
@@ -8992,7 +9003,7 @@ class TestPublishStaticAttributesPayloadKeys(unittest.TestCase):
 
     def test_modbus_register_type_attribute(self):
         """'modbus_register_type' tells input from holding registers, whose
-        numbers overlap (74 in both); absent for a point without a register."""
+        numbers overlap; absent for a point without a register."""
         meta = self._metadata(register_id=1078)
         self.assertEqual(self._attrs_payload(metadata=meta)["modbus_register_type"], "input")
         meta["modbusRegisterType"] = "MODBUS_HOLDING_REGISTER"

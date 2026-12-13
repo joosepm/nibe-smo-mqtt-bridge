@@ -894,19 +894,21 @@ class TestPendingWriteGuard(unittest.TestCase):
     def test_accepted_but_not_kept_write_says_so(self):
         """A write the API answered as successful whose read-back never
         matched (4564 "More hot water" on an S1155) is evicted with a message
-        naming the controller, not the executor, with written and read values."""
+        naming the controller, not the executor, with written and read values.
+        INFO: the user can't act on it."""
         from nibe_entity_manager import _STALE_WRITE_AGE_S
 
         self._add_pending(value=1, age_offset=_STALE_WRITE_AGE_S + 5)
         self.em.pending_writes[self.point_id]["written_at"] = time.time() - _STALE_WRITE_AGE_S
         self.em.pending_writes[self.point_id]["before"] = 0
         self.em.bulk_data[self.point_id]["raw_value"] = 0
-        with self.assertLogs("nibe.commands", level="WARNING") as cm:
+        with self.assertLogs("nibe.commands", level="INFO") as cm:
             self.em._update_entity_state(self.entity_info)
         out = " ".join(cm.output)
         self.assertIn("didn't keep the written value", out)
         self.assertIn("still reads 0", out)
         self.assertNotIn("may be stuck", out)
+        self.assertNotIn("WARNING", out)
         self.assertNotIn(self.point_id, self.em.pending_writes)
 
     def test_accepted_write_read_back_changed_is_not_called_not_kept(self):
