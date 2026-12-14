@@ -1130,6 +1130,90 @@ class TestUpdateAllStates(unittest.TestCase):
         self.assertTrue(em.post_write_active)
 
 
+class TestAvailabilityDuringOutage(unittest.TestCase):
+    """While the API is down nothing is published "online", through the real
+    poll: marking the entities unavailable was once undone in the same poll by
+    the entity loop, which still holds the cached values."""
+
+    def _entity(self, point_id, entity_type):
+        return {
+            "point_id": point_id,
+            "entity_type": entity_type,
+            "availability_topic": f"nibe/avail/{point_id}",
+            "state_topic": f"nibe/state/{point_id}",
+            "command_topic": None,
+            "point_data": {},
+        }
+
+    def _response(self):
+        def point(value):
+            return {
+                "title": "Test",
+                "description": "",
+                "metadata": {
+                    "modbusRegisterType": "MODBUS_HOLDING_REGISTER",
+                    "isWritable": False,
+                    "variableType": "integer",
+                    "variableSize": "u8",
+                    "divisor": 1,
+                    "decimal": 0,
+                    "unit": "",
+                },
+                "value": {"integerValue": value, "stringValue": "", "isOk": True},
+            }
+
+        return {"100": point(1), "200": point(0)}
+
+    def _em_after_a_good_poll(self):
+        em = _make_em()
+        em.initial_discovery_complete = True
+        em.api_failure_threshold = 3
+        em.active_entities_by_id = {
+            100: self._entity(100, "sensor"),
+            200: self._entity(200, "button"),
+        }
+        em._api.fetch_bulk_points.return_value = self._response()
+        em.update_all_states(force=True)
+        self.assertEqual(self._availability(em), {100: "online", 200: "online"})
+        return em
+
+    def _availability(self, em):
+        """The retained availability per point, as the broker holds it."""
+        retained = {}
+        for c in em.mqtt.publish.call_args_list:
+            if c.args[0].startswith("nibe/avail/"):
+                retained[int(c.args[0].rsplit("/", 1)[1])] = c.args[1]
+        return retained
+
+    def _fail_polls(self, em, count):
+        em._api.fetch_bulk_points.return_value = None
+        em._api.last_error = "Connection refused"
+        for _ in range(count):
+            em.update_all_states(force=True)
+
+    def test_still_available_below_the_threshold(self):
+        em = self._em_after_a_good_poll()
+        self._fail_polls(em, 2)
+        self.assertEqual(self._availability(em), {100: "online", 200: "online"})
+
+    def test_unavailable_from_the_threshold_until_recovery(self):
+        em = self._em_after_a_good_poll()
+        self._fail_polls(em, 3)
+        self.assertEqual(self._availability(em), {100: "offline", 200: "offline"})
+        self._fail_polls(em, 2)
+        self.assertEqual(self._availability(em), {100: "offline", 200: "offline"})
+        em._api.fetch_bulk_points.return_value = self._response()
+        em.update_all_states(force=True)
+        self.assertEqual(self._availability(em), {100: "online", 200: "online"})
+
+    def test_mqtt_reconnect_during_the_outage_stays_unavailable(self):
+        em = self._em_after_a_good_poll()
+        self._fail_polls(em, 3)
+        em.mqtt.publish.reset_mock()
+        em.republish_availability()
+        self.assertEqual(self._availability(em), {100: "offline", 200: "offline"})
+
+
 class TestUpdateAllStatesActiveEntitiesLogging(unittest.TestCase):
     """update_all_states must log the active-entity count with the correct
     format string AND the count as a positional arg — not the count passed

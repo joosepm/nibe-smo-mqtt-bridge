@@ -16,13 +16,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   entity is published unavailable, together with the "API Unreachable"
   notification; the first successful poll brings them back. Before, they
   kept their last values: a controller whose REST API stopped for 14 h
-  looked idle (compressor "Stopped", 0 Hz) while it ran.
+  looked idle (compressor "Stopped", 0 Hz) while it ran. Home Assistant
+  ignores actions on unavailable entities, so a write from an automation
+  during an outage is dropped without an error.
 
 - **A failed poll is warned about once.** When the controller couldn't be
   reached, the request's own warning ("… failed: <cause> — giving up") was
   followed by "Bulk fetch returned an unexpected response type (NoneType)",
   which read like a malformed reply and hid the cause. That line is now
   debug-level for a failed request; a reply of the wrong type still warns.
+
+- **The bridge's diagnostic sensors no longer fill Home Assistant's
+  database.** "Active Alarms" and the entity statistics sensor carried a
+  time attribute that changed on every poll, and "Bridge Uptime" counted
+  seconds, so the recorder stored a new row for each of them on every poll
+  (about 2,900 a day each at the default 30 s). They now change only when
+  what they report changes (GitHub discussion #32).
+
+- **"Bridge Uptime" is replaced by "Bridge Started"**, a timestamp sensor
+  with the time the bridge started (shown by HA as "3 hours ago") instead of
+  a number of seconds. It is a new entity with a new entity id; the old one
+  is removed. Its `started` and `last_api_success` attributes are gone ("API
+  Last Fetch" shows the latter), as are `last_updated` and `timestamp` on the
+  other two sensors. A dashboard, automation or template that uses the old
+  entity or these attributes needs updating.
 
 ---
 
