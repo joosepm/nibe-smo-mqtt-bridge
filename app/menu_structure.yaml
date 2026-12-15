@@ -5981,6 +5981,15 @@ menus:
 
         '
       settings:
+      - label: External power limitation
+        range: 1.1–100.0 kW
+        point_id: 27238
+        note: 'The limit applied while the AUX input with the function "External power limiting" is closed. The point only
+          exists while an AUX input has that function, so its entity appears and disappears with it. The manual gives
+          0.0–100.0 kW; an S1155 on firmware 4.15 declares 1.1–100.0 in 0.1 kW steps, default 4.2. Separate from Power
+          limitation value (32825): switching the input on for 2 minutes changed neither 32824 nor 32825.
+
+          '
       - label: Auxiliary operation on alarm
         range: Status
         point_id: 3937

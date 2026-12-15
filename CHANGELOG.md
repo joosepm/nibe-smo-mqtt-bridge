@@ -51,6 +51,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (32824) moved there with them. Menu 7.4.2 now describes only the external
   limit, 0.0–100.0 kW. No entity is added or removed.
 
+- **Menu 7.4.2 lists External power limitation (27238)**, the limit it
+  sets. The controller serves the point only while an AUX input has the
+  function "External power limiting" (66). An S1155 on firmware 4.15
+  declares it as holding register 6007, writable, u16 with divisor 10:
+  1.1–100.0 kW in 0.1 kW steps, default 4.2 kW (the manual says 0.0–100.0).
+  3 kW written through the bridge was kept, also after the input was given
+  another function and back. It is a separate limit from 32824 / 32825,
+  which have the same range and default.
+
 ---
 
 ## [1.5.0] — 2026-12-13

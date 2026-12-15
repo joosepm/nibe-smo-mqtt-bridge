@@ -1917,6 +1917,21 @@ class TestBuildMenuPoints(unittest.TestCase):
         finally:
             os.unlink(tmp.name)
 
+    def test_real_yaml_external_power_limit_in_menu_7_4_2(self):
+        """27238, the limit "External power limiting" on an AUX input applies,
+        is a setting of 7.4.2; 32824 (power limitation activation, a separate
+        limit) stays in 7.4."""
+        import os
+
+        import nibe_lovelace as nl
+
+        yaml_path = os.path.join(os.path.dirname(nl.__file__), "menu_structure.yaml")
+        if not os.path.exists(yaml_path):
+            self.skipTest("menu_structure.yaml not present in test directory")
+        point_to_menu = nl._build_point_to_menu(nl._load_menu_structure_yaml(yaml_path))
+        self.assertEqual(point_to_menu[27238][0], "7.4.2")
+        self.assertEqual(point_to_menu[32824][0], "7.4")
+
     def test_real_yaml_sync_with_modes_menus(self):
         """The critical regression test: MODES['menus'] (set at startup by
         main() calling build_menu_points) must exactly equal the full set of
