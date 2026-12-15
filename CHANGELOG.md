@@ -22,7 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Operating mode heating medium pump (3752) is a select: Intermittent /
   Auto** (10 / 40), as an S1155 shows them in menu 7.1.2.1; it was a 10–40
-  number. Status `partial`: older models' 47138 also had 20 and 30.
+  number. Status `partial`: older models' 47138 also had 20 and 30. As a new
+  entity type it gets a **new entity id**; a dashboard or automation that
+  uses the old number entity needs updating.
 
 - **Flow sensor (BF1) (58) is in L/min with the volume flow device class.**
   The firmware spells it "l/min", which Home Assistant's volume flow units
