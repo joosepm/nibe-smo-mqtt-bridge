@@ -2116,8 +2116,8 @@ class TestDetectEntityTypeWarningLogging(unittest.TestCase):
 
 class TestPowerLimitationValue(unittest.TestCase):
     """32825, the limit power limitation (32824) applies: a REST-only point
-    shown while 32824 is on, settable 1.1–100.0 kW (firmware 4.10.5, menu
-    7.4.2). Its raw definition as an S1155 serves it (GitHub issue #82)."""
+    shown while 32824 is on, settable 1.1–100.0 kW (firmware 4.10.5).
+    Its raw definition as an S1155 serves it (GitHub issue #82)."""
 
     RAW: ClassVar[dict] = {
         "title": "Power limita­tion value",
@@ -4953,12 +4953,15 @@ class TestGroundSourceS1155Points(unittest.TestCase):
 
     def test_language_select_covers_firmware_4_14_languages(self):
         """Firmware 4.14.6 added six languages at 25-30 while its metadata
-        still declares 0-25: the select runs to 30, so selecting one no
-        longer makes it unavailable (and unusable from Home Assistant)."""
+        declared 0-25 (a 4.15 dump declares 0-31): the select runs to 30
+        either way, so selecting one no longer makes it unavailable (and
+        unusable from Home Assistant)."""
         from nibe_entity_detection import detect_entity_type, get_entity_options, mapping_status
 
-        point = self._point(3745, "Language", "MODBUS_HOLDING_REGISTER", "u8", 0, 25)
-        self.assertEqual(detect_entity_type(point)[0], "select")
+        for declared_max in (25, 31):
+            point = self._point(3745, "Language", "MODBUS_HOLDING_REGISTER", "u8", 0, declared_max)
+            self.assertEqual(detect_entity_type(point)[0], "select")
+            self.assertEqual(len(get_entity_options(3745, "")), 31)
         options = get_entity_options(3745, "")
         self.assertEqual(options[24], "Bǔlgarski")
         self.assertEqual(
