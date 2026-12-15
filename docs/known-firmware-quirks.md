@@ -112,8 +112,9 @@ values 0–24, from English to Bǔlgarski, and NIBE's Modbus register export
 gave maximum `24`. Firmware 4.14.6 added six languages (Bosnian, Albanian,
 Faroese, Portuguese, Greek and Serbian, per its changelog) at 25–30 —
 Srpski, Ελληνικά, Português, Føroyskt, Shqip and Bosanski, each read by
-selecting it on the controller — while the REST metadata still declares
-`0`–`25`. The bridge therefore takes the Language select's range, 0–30,
+selecting it on the controller — while the REST metadata declared
+`0`–`25` when this was first read and declares `0`–`31` in a 4.15 dump
+(2026-12-15). The bridge therefore takes the Language select's range, 0–30,
 from the values read, not from the metadata. Its labels are spelled as the controller's
 menu shows them; four are NIBE's own transliterations rather than the
 languages' usual self-names: Český, Russkiy, Ukrayinska and Bǔlgarski.
@@ -658,3 +659,21 @@ duplicates can't be told there. The two "Current power" points don't show
 the internal additional heat: they stayed 0 while "Power internal
 additional heat" (1756) read 2 kW (10.11, 18.11 and 23.11.2026).
 
+## Hourly energy price titles read Dutch in an English capture
+
+On a controller on firmware 4.15 whose display language (point 3745) is
+Nederlands, the 24 hourly energy price points (26817–26840) read
+"Energieprijs 00:00 - 01:00" to "Energieprijs 23:00 - 00:00" in a capture
+made in English as well as in one made in Dutch (2026-12-15). In the
+September 2026 dumps from the same controller, English and Dutch captures
+alike, they read "Energy price 00:00 - 01:00" and so on. Two other titles
+behave differently: 50662 and 50827 ("Temperature: ths-10", "Humidity:
+ths-10") read English in the English capture and "Temperatuur" and
+"Vochtigheid" in the Dutch one. Every other title in the English capture is
+English, and no description changed.
+
+The cause is not known, and it is not known whether another controller or
+another display language shows the same. The Nibe Menus dashboard uses its
+own labels for these points, so it reads "Energy price 00:00 - 01:00"
+whatever the firmware sends; the names of the entities come from the title,
+and Home Assistant shows them with the Dutch names on that system.
