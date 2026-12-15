@@ -30,14 +30,15 @@ The bridge works with any Nibe S-series controller that exposes the local REST A
 |---|---|---|---|
 | Ground / water heat pumps | S1155, S1156, S1157, S1255, S1256, S1257 | Built-in (direct) | ✅ Direct |
 | Ventilation heat pumps | S735, S735C | Built-in (direct) | ✅ Direct |
-| Indoor units / controllers | VVM S310, S320, S325, S330, S500, SVM S332, SMO S40 | Built-in (direct) | ✅ Direct |
+| Indoor units / controllers | VVM S310, S320, S325, S330, S500, SVM S332, SMO S40, SMO S50 | Built-in (direct) | ✅ Direct |
 | Air / water outdoor units | S2125, S2060, F2120, F2050, F2040, F2006, AMS 10/20 | Via SMO S40 or VVM S-series | ✅ Via hub |
+| Commercial ground / water heat pumps | S1457 | Via SMO S50 | ✅ Via hub |
 | Legacy ground/water (F-series) | F1145, F1155, F1245, F1255 | None — ebus only | ❌ Not supported |
 | Legacy ventilation (F-series) | F370, F470, F730, F750 | None — ebus only | ❌ Not supported |
 | Legacy indoor units | VVM 225, VVM 310, VVM 320, VVM 325, VVM 500 | None — ebus only | ❌ Not supported |
 | Legacy controllers | SMO 20, SMO 40 | None — ebus only | ❌ Not supported |
 
-> ℹ️ **This table tracks the S-series range, not a per-model hardware test.** Every model listed runs the same S-series firmware — NIBE publishes one [version history](https://www.nibe.eu/webdav/files/myuplink_changelog/nibe-n.pdf) covering all of them — and the local REST API is a property of that firmware rather than of an individual product. NIBE documents the API in a standalone specification that names no products at all, and no product's installer manual mentions it, so there is no per-model list to check against. S1157, S1257, S735C, VVM S330 and SVM S332 are listed because the firmware changelog covers them alongside the rest; if you run one and something does not work, please open an issue.
+> ℹ️ **This table tracks the S-series range, not a per-model hardware test.** Every model listed runs the same S-series firmware — NIBE publishes one [version history](https://www.nibe.eu/webdav/files/myuplink_changelog/nibe-n.pdf) covering all of them — and the local REST API is a property of that firmware rather than of an individual product. NIBE documents the API in a standalone specification that names no products at all, and no product's installer manual mentions it, so there is no per-model list to check against. S1157, S1257, S735C, VVM S330, SVM S332, S1457 and SMO S50 (both added in firmware 4.14.6) are listed because the firmware changelog covers them alongside the rest; if you run one and something does not work, please open an issue. The S1457 has no controller of its own and is run from an SMO S50, according to the product page of a NIBE distributor (the changelog says only "S1457 heat pump").
 
 > ℹ️ **Ground/water and ventilation heat pumps** (S1155, S1255, S1156, S1256, S735) have the controller built directly into the unit — no separate SMO S40 is needed. The SMO S40 is only required for air/water outdoor units (S2125, F2120, F2040) that have no integrated controller.
 
@@ -326,7 +327,7 @@ Use the **Flush Dynamic Map (DEBUG)** button to clear all learned relationships 
 | Entity Stats | Sensor | Diagnostic | Total, enabled, and active entity counts |
 | Active Alarms | Sensor | Diagnostic | Number of active alarms; attributes contain full alarm detail |
 | API Reachable | Binary sensor | Diagnostic | ON when the last bulk fetch succeeded |
-| Bridge Uptime | Sensor | Diagnostic | Seconds since the bridge started |
+| Bridge Started | Sensor | Diagnostic | When the bridge started |
 | API Last Fetch | Sensor | Diagnostic | Timestamp of the last successful bulk data fetch |
 | API Fetch Duration | Sensor | Diagnostic | Duration of the last bulk fetch in seconds |
 
@@ -342,7 +343,7 @@ The following entities are only visible when `debug_mode` is enabled (a separate
 
 > 💡 **Force Poll** is useful after making a change on the controller — it updates HA immediately rather than waiting for the next scheduled poll.
 
-> 💡 **API Reachable** and **Bridge Uptime** can be used in automations to alert you if the bridge loses contact with the controller while still running.
+> 💡 **API Reachable** can be used in an automation to alert you if the bridge loses contact with the controller while still running. **Bridge Started** changes when the bridge has restarted.
 
 ### Entity attributes
 
