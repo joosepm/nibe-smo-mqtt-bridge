@@ -46,7 +46,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   entity is published unavailable, together with the "API Unreachable"
   notification; the first successful poll brings them back. Before, they
   kept their last values: a controller whose REST API stopped for 14 h
-  looked idle (compressor "Stopped", 0 Hz) while it ran.
+  looked idle (compressor "Stopped", 0 Hz) while it ran. Home Assistant
+  ignores actions on unavailable entities, so a write from an automation
+  during an outage is dropped without an error.
 
 - **Holiday function status (1948) is a read-only sensor; -1 reads "No
   active holiday".** It was a -100–100 number. An S1155 keeps it at -1 with

@@ -1918,7 +1918,7 @@ class EntityManager:
         point_id = entity_info["point_id"]
 
         if entity_info["entity_type"] == "button":
-            self.mqtt.publish(entity_info["availability_topic"], "online", retain=True)
+            self._publish_availability(entity_info, "online")
             return
 
         with self._pending_writes_lock:
@@ -2208,6 +2208,10 @@ class EntityManager:
         """Send an entity's availability (retained) unless it is what was
         last sent on that topic (_availability_sent)."""
         topic = entity_info.get("availability_topic")
+        # During an outage nothing may claim to be available: the poll's
+        # entity loop and an MQTT reconnect both still hold the last values.
+        if self.api_consecutive_failures >= self.api_failure_threshold:
+            payload = "offline"
         if not topic or self._availability_sent.get(topic) == payload:
             return
         self.mqtt.publish(topic, payload, retain=True)

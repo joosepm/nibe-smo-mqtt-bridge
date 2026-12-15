@@ -1669,6 +1669,7 @@ class TestHandleApiFailure(unittest.TestCase):
         em.api_consecutive_failures = 0
         em._handle_api_failure()
         em.mqtt.publish.reset_mock()
+        em.api_consecutive_failures = 0  # as a successful poll does
         em._publish_availability(em.active_entities_by_id[1], "online")
         em.mqtt.publish.assert_called_once_with("nibe/1/available", "online", retain=True)
 
