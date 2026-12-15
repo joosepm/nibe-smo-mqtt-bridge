@@ -21,6 +21,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   compatibility widening the unverified path already had, for the
   controller's old TLS stack.
 
+### Changed
+
+- **The bridge's diagnostic sensors no longer fill Home Assistant's
+  database.** "Active Alarms" and the entity statistics sensor carried a
+  time attribute that changed on every poll, and "Bridge Uptime" counted
+  seconds, so the recorder stored a new row for each of them on every poll
+  (about 2,900 a day each at the default 30 s). They now change only when
+  what they report changes (GitHub discussion #32).
+
+- **"Bridge Uptime" is replaced by "Bridge Started"**, a timestamp sensor
+  with the time the bridge started (shown by HA as "3 hours ago") instead of
+  a number of seconds. It is a new entity with a new entity id; the old one
+  is removed. Its `started` and `last_api_success` attributes are gone ("API
+  Last Fetch" shows the latter), as are `last_updated` and `timestamp` on the
+  other two sensors. A dashboard, automation or template that uses the old
+  entity or these attributes needs updating.
+
+- **The Nibe Menus dashboard shows the AUX in/output settings in menu 7.4.**
+  "Input AUX1–6 function", "AUX relay (AUX11)", "Output AUX1" and "AUX from
+  Modbus" were listed under 7.4.2, the menu for the external power limit; the
+  S1155 manual has them in 7.4 itself, and "Power limitation activation"
+  (32824) moved there with them. Menu 7.4.2 now describes only the external
+  limit, 0.0–100.0 kW. No entity is added or removed.
+
 ### Fixed
 
 - **A `nibe_ca_cert` file that doesn't exist is named in the log.** The
@@ -371,7 +395,7 @@ four as a new entity type, with **new entity ids**.
   affected.
 - **The power limitation value (32825) can be set from Home Assistant.**
   Shown while power limitation (32824) is on, it is the fixed limit for the
-  compressor and immersion heater, 1.1–100.0 kW (menu 7.4.2). It was a
+  compressor and immersion heater, 1.1–100.0 kW. It was a
   read-only diagnostic sensor; it is now a number in 0.1 kW steps (issue
   #82, confirmed on an S1155). As a new entity type it gets a **new entity
   id**.
