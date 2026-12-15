@@ -211,6 +211,7 @@ LANGUAGES: dict[int, str] = {
 # for the SMO S40's AUX relays. Which functions a controller offers depends
 # on its accessories and firmware, so the lists aren't complete.
 AUX_INPUT_FUNCTIONS: dict[int, str] = {
+    0: "Not used",  # an input with no function, as an S1155's menu 7.4 shows it
     1: "Temp. more hot water",
     2: "External adjustment",
     3: "Block additional heat",

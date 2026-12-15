@@ -26,6 +26,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   entity type it gets a **new entity id**; a dashboard or automation that
   uses the old number entity needs updating.
 
+- **An AUX input with no function shows "Not used"** (value 0), as an
+  S1155's menu 7.4 shows it, instead of "0". This applies to Input AUX1–9
+  and "AUX from Modbus". An automation that selects the option "0" by name
+  needs to select "Not used" instead.
+
 - **Flow sensor (BF1) (58) is in L/min with the volume flow device class.**
   The firmware spells it "l/min", which Home Assistant's volume flow units
   don't accept, so the sensor had no device class. "l/h" becomes "L/h" too.

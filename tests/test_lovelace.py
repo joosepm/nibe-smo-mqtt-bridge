@@ -11461,7 +11461,7 @@ class TestPointValueHelpersEdges(unittest.TestCase):
                 3: holding(),
             }
         )
-        self.assertEqual(defaults, {3958: "0", 3: "20"})
+        self.assertEqual(defaults, {3958: "Not used", 3: "20"})
 
     def test_changed_from_default_skips_missing_and_unreliable_points(self):
         import nibe_lovelace as nl

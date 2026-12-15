@@ -4966,8 +4966,9 @@ class TestGroundSourceS1155Points(unittest.TestCase):
     def test_aux_functions_are_selects_over_their_whole_range(self):
         """AUX inputs (and "AUX from Modbus") and Output AUX1 get the
         function names an S1155 shows in menu 7.4, over their whole range: a
-        function nobody has named yet — and an unassigned input's 0 — stays a
-        choice under its number, instead of the select going unavailable.
+        function nobody has named yet stays a choice under its number,
+        instead of the select going unavailable. An unassigned input (0) is
+        "Not used", as the S1155's menu shows it.
         AUX11 (12463) shares Output AUX1's list: the reference SMO S40 reads
         5 there, which its menu 7.4 shows as "not used"."""
         from nibe_entity_detection import detect_entity_type, get_entity_options
@@ -4978,7 +4979,7 @@ class TestGroundSourceS1155Points(unittest.TestCase):
             options = get_entity_options(pid, "")
             self.assertEqual(len(options), 70, pid)
             self.assertIn("SG ready A", options)
-            self.assertIn("0", options)
+            self.assertEqual(options[0], "Not used", pid)
         output = self._point(3959, "Output AUX1", "MODBUS_HOLDING_REGISTER", "u8", 0, 33)
         self.assertEqual(detect_entity_type(output)[0], "select")
         self.assertEqual(get_entity_options(3959, "")[:2], ["Alarm outp.", "Groundwater pump"])

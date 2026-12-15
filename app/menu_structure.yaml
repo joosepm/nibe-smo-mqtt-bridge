@@ -5946,7 +5946,7 @@ menus:
     - label: Input AUX6 function
       range: Function list
       point_id: 4713
-      note: The sixth selectable input, on the joint board terminal AA100-X10:7-12. A value of 0 means this AUX input
+      note: The sixth selectable input, on the joint board terminal AA100-X10:7-12. "Not used" (0) means this AUX input
         is not assigned a function.
     - label: AUX relay (AUX11)
       range: Function list
@@ -5960,7 +5960,7 @@ menus:
       range: Function list
       point_id: 22070
       note: The input function a Modbus master switches on — the same list of functions as the AUX inputs.
-    note: 'For the "Input AUX" functions: a value of 0 means that AUX input is not assigned a function, and a function whose
+    note: 'For the "Input AUX" functions: "Not used" (0) means that AUX input is not assigned a function, and a function whose
       name is not known yet shows as its number.
 
       '
