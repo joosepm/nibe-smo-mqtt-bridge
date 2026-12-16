@@ -23,6 +23,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Holiday function status (1948) is a read-only sensor; -1 reads "No
+  active holiday".** It was a -100–100 number. An S1155 keeps it at -1 with
+  no holiday and with a future holiday entered and turned on, so it reports
+  a holiday active now; holidays themselves (mode, dates, name) are set in
+  menu 6.1 and aren't API points. Values during a holiday not yet seen.
+
+- **Activate forced control (3754) and Heat pump test silent mode (22150)
+  are read-only sensors.** Service functions from menu 7.5.1.1 Test mode
+  that run components regardless of demand; used wrongly they can damage the
+  heat pump. Both were switches; set them on the display.
+
+### Fixed
+
+- **A `nibe_ca_cert` file that doesn't exist is named in the log.** The
+  bridge fell back to an unverified connection with the same message as
+  when the option is blank. The documentation and option help also gave
+  `/ssl/...` as the example path, which the add-on has no access to; it is
+  now `/homeassistant/...`, Home Assistant's config folder.
+
+---
+
+## [1.6.0] — 2026-12-16
+
+Entities no longer show stale values when the controller stops answering,
+and a batch of S1155 findings adds value labels, a unit and a menu entry.
+
+Two entities change entity id: "Bridge Uptime" becomes "Bridge Started", and
+3752 becomes a select. An automation, script or dashboard that refers to
+either by its old entity id needs updating, and so does one that selects
+an AUX input option "0" by name ("Not used" now). Menus mode needs a mode
+off and on round trip to show the new menu 7.4.2 setting.
+
+### Changed
+
 - **Shunt operating mode of climate systems 5–8 (242–245) has labels**:
   Inactive / Off / Opening / Closing, the codes of systems 2–4 (on an S1155
   all of 2–8 switched between 10 and 30 at the same moments, but 5–8 showed
@@ -56,17 +90,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   looked idle (compressor "Stopped", 0 Hz) while it ran. Home Assistant
   ignores actions on unavailable entities, so a write from an automation
   during an outage is dropped without an error.
-
-- **Holiday function status (1948) is a read-only sensor; -1 reads "No
-  active holiday".** It was a -100–100 number. An S1155 keeps it at -1 with
-  no holiday and with a future holiday entered and turned on, so it reports
-  a holiday active now; holidays themselves (mode, dates, name) are set in
-  menu 6.1 and aren't API points. Values during a holiday not yet seen.
-
-- **Activate forced control (3754) and Heat pump test silent mode (22150)
-  are read-only sensors.** Service functions from menu 7.5.1.1 Test mode
-  that run components regardless of demand; used wrongly they can damage the
-  heat pump. Both were switches; set them on the display.
 
 - **A failed poll is warned about once.** When the controller couldn't be
   reached, the request's own warning ("… failed: <cause> — giving up") was
@@ -104,14 +127,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   3 kW written through the bridge was kept, also after the input was given
   another function and back. It is a separate limit from 32824 / 32825,
   which have the same range and default.
-
-### Fixed
-
-- **A `nibe_ca_cert` file that doesn't exist is named in the log.** The
-  bridge fell back to an unverified connection with the same message as
-  when the option is blank. The documentation and option help also gave
-  `/ssl/...` as the example path, which the add-on has no access to; it is
-  now `/homeassistant/...`, Home Assistant's config folder.
 
 ---
 
