@@ -16,6 +16,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "Local control network", each Wi-Fi or Ethernet (reported by a user).
   The menu has no points in the REST API.
 
+### Changed
+
+- **Menus mode, menu 4.11.3 Fan de-icing: the four switches have notes.**
+  Continuous fan de-icing, Deactivate fan de-icing, Operate fan during
+  defrosting and Silent mode defrosting now say what they do, from the S2125
+  installer manual and the firmware changelog. The menu's note no longer
+  states that these settings are absent from the local API.
+
 ### Fixed
 
 - **Menus mode: a controller that reports no product name keeps its
