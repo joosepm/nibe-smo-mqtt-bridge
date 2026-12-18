@@ -24,6 +24,121 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.6.2] — 2026-12-18
+
+The Menus dashboard now works out which kind of system is connected from the
+controller's own type codes. An SMO S40 that reports no product name no
+longer loses its air/water menus, such as 4.11.3 Fan de-icing. A new
+"Detected System" sensor on the Management device shows what was recognised,
+and a notification tells you when a code is not in the bridge's table yet.
+
+### Added
+
+- **A "Detected System" sensor on the Management device.** It names the
+  controller and heat pump from the controller's own type codes (points
+  2527 and 2471), for example "SMO S40 · S2125-12".
+- **A notification when a system type code is not in the bridge's table.**
+  It names the codes and links to a prefilled GitHub issue, so the code can
+  be added. Until then the Menus dashboard shows every system type's menus.
+  It is dismissed once the codes are recognised.
+- **The Management device's Model shows the detected system** when the
+  controller reports no product name, instead of "Nibe S-series": the
+  translated names, or `unknown type N` for a code that is not in the table.
+- **Menus mode: menu 5.2.3 "Network usage"** is listed under 5.2 Network
+  settings, as an SMO S40 on 4.15 shows it: "Primary internet access" and
+  "Local control network", each Wi-Fi or Ethernet (reported by a user).
+  The menu has no points in the REST API.
+
+### Changed
+
+- **Menus mode, menus 4.2.5, 4.2.5.2 and 3.1.8 follow what the controller shows.**
+  Menu 4.2.5.2 (transfer fees) is a pop-up with a price per period; it has
+  no Resolution or Factor setting, which were listed without a point and are
+  removed. The Smart Price Adaption area (4797) is shown as a country code
+  on the controller: 120 is NL (reported by a user). "Block new compressor"
+  (55749) no longer claims a meaning; the controller has no row for it.
+  "Auxiliary operation on alarm" (3937) is no longer listed under menu
+  7.4.2, where it was not found on the controller; it is now an unplaced
+  point.
+
+- **Menus mode, menu 3.1.8: two notes no longer claim more than is known.**
+  "Blocked compressors" (2688) is a status code, not a count of blocked
+  compressors: it reads 10 on an SMO S40 with one compressor. "Fan speed
+  (EB101-EP14)" (3354) is shown without the unit rpm and without
+  "requested": the controller reports no unit for it, and it is a different
+  point from the fan speed in rpm.
+
+- **The Menus dashboard picks its family menus from the heat pump's type
+  code**, then the model name. An S2125 (code 17) behind an SMO S40 that
+  reports no product name keeps its air/water menus (4.11.3 Fan de-icing).
+  A controller with the heat pump built in (S1155) is ground-source. An SMO
+  S40 alone is not decisive, since it can run either kind of unit. If the
+  dashboard was built before the codes were read, it is regenerated once
+  when a poll names another family.
+
+- **Menus mode, menu 4.11.3 Fan de-icing: the four switches have notes.**
+  Continuous fan de-icing, Deactivate fan de-icing, Operate fan during
+  defrosting and Silent mode defrosting now say what they do, from the S2125
+  installer manual and the firmware changelog. The menu's note no longer
+  states that these settings are absent from the local API.
+
+### Fixed
+
+- **Menus mode: a controller that reports no product name keeps its
+  air/water menus.** The Model then reads "Nibe S-series", and the bridge
+  treated that as a ground-source unit, which hid menus such as 4.11.3 Fan
+  de-icing on an SMO S40. A model that is not recognised, or is empty, is
+  no longer filtered by family, so both families' menus show; the
+  ground-source models (S1155, S1156, S1157, S1255, S1256, S1257, S735) and
+  the air/water ones (SMO S40, VVM S310/S320/S325/S330/S500, SVM S332) are
+  recognised as before.
+
+---
+
+## [1.6.1] — 2026-12-18
+
+The controller's own self-signed certificate can now be used in
+`nibe_ca_cert`, so the connection can be verified without a certificate
+authority.
+
+**Check `nibe_ca_cert` before updating.** If the option points to a file the
+add-on cannot see, it used to fall back silently to an unverified connection;
+now the add-on logs the missing path as an error and does not start. The old
+documentation gave `/ssl/...` as the example path, which the add-on has no
+access to, so anyone who followed it is affected. Use a path under
+`/homeassistant/...`, or clear the option to connect without verification.
+
+### Added
+
+- **`nibe_ca_cert` accepts the controller's own self-signed certificate.**
+  It names only the controller's serial number (no subjectAltName), so
+  verification against it failed on the host name. A single non-CA
+  certificate without a subjectAltName is now pinned: the handshake is
+  verified against it and the host name check is skipped. The "Test API
+  Connection" curl check verifies it under the certificate's own name
+  (`--connect-to`). The verified path also keeps the TLS version and cipher
+  compatibility widening the unverified path already had, for the
+  controller's old TLS stack.
+
+### Changed
+
+- **The self-signed-certificate note in the `nibe_ca_cert` option text is
+  now in all 22 languages.** Until now only English and Estonian explained
+  that the controller's own certificate can be used.
+
+### Fixed
+
+- **A `nibe_ca_cert` file that doesn't exist stops the add-on.** The
+  bridge fell back to an unverified connection with the same message as
+  when the option is blank. A configured certificate asks for a verified
+  connection, so the add-on now logs the missing path as an error and
+  doesn't start; clear the option to connect without verification. The
+  documentation and option help also gave `/ssl/...` as the example path,
+  which the add-on has no access to; it is now `/homeassistant/...`, Home
+  Assistant's config folder.
+
+---
+
 ## [1.6.0] — 2026-12-16
 
 Entities no longer show stale values when the controller stops answering,

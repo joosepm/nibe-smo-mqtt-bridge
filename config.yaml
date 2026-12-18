@@ -1,5 +1,5 @@
 name: "Nibe S-Series MQTT Bridge"
-version: "1.6.0"
+version: "1.6.2"
 slug: "nibe_s_series"
 # Prebuilt multi-arch images (built by .github/workflows/publish-image.yml)
 # are not yet published — while still under active local development,
@@ -104,6 +104,8 @@ schema:
   # TLS — optional CA certificate paths for verifying self-signed certificates.
   # nibe_ca_cert: absolute path to a PEM CA cert for the Nibe device API.
   #   When set, full chain verification and hostname checking are enabled.
+  #   The controller's own self-signed cert (no subjectAltName) is pinned
+  #   instead: verified, hostname check skipped.
   #   Leave blank to accept the controller's self-signed cert (default).
   # mqtt_tls: set to true to encrypt broker traffic. Change mqtt_port to 8883.
   # mqtt_ca_cert: absolute path to a PEM CA cert for the MQTT broker.

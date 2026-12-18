@@ -228,6 +228,44 @@ class TestRunCurl(unittest.TestCase):
         self.assertIn("/ssl/nibe-ca.pem", cmd)
         self.assertNotIn("-k", cmd)
 
+    def test_pinned_device_cert_asks_for_its_own_name_routed_to_the_host(self):
+        """The controller's cert names only its serial: curl must verify it
+        under that name (--connect-to the configured host), never with -k."""
+        import tempfile
+
+        from conftest import make_test_cert
+        from nibe_connectivity_check import _run_curl
+
+        with tempfile.TemporaryDirectory() as d:
+            cert, _ = make_test_cert(d, "dev", "06500000000003")
+            with patch(
+                "subprocess.run", return_value=self._curl_result(stdout="HTTP_CODE:200")
+            ) as mock_run:
+                result = _run_curl("https://192.0.2.1:8443/api/v1/devices/0", cert)
+        cmd = mock_run.call_args.args[0]
+        self.assertIn("--cacert", cmd)
+        self.assertNotIn("-k", cmd)
+        i = cmd.index("--connect-to")
+        self.assertEqual(cmd[i + 1], "06500000000003:8443:192.0.2.1:8443")
+        self.assertEqual(cmd[-1], "https://06500000000003:8443/api/v1/devices/0/points")
+        self.assertTrue(result["tls_verified"])
+
+    def test_ca_cert_with_subject_alt_name_keeps_the_configured_host(self):
+        import tempfile
+
+        from conftest import make_test_cert
+        from nibe_connectivity_check import _run_curl
+
+        with tempfile.TemporaryDirectory() as d:
+            cert, _ = make_test_cert(d, "san", "nibe", san="IP:192.0.2.1")
+            with patch(
+                "subprocess.run", return_value=self._curl_result(stdout="HTTP_CODE:200")
+            ) as mock_run:
+                _run_curl("https://192.0.2.1:8443/api/v1/devices/0", cert)
+        cmd = mock_run.call_args.args[0]
+        self.assertNotIn("--connect-to", cmd)
+        self.assertEqual(cmd[-1], "https://192.0.2.1:8443/api/v1/devices/0/points")
+
     def test_exact_cmd_no_ca_no_auth(self):
         """Pin the full curl command line for the no-CA, no-auth path — a
         mistyped flag (-w vs -W, -o vs -O), constant (HTTP_CODE:%{http_code}
@@ -267,6 +305,7 @@ class TestRunCurl(unittest.TestCase):
         command, not replace it (a `cmd = [...]` mutation would silently
         drop 'curl' itself and every prior flag)."""
         from nibe_connectivity_check import _CURL_PATH, _run_curl
+        from nibe_utils import TLS_COMPAT_CIPHERS
 
         with patch(
             "subprocess.run", return_value=self._curl_result(stdout="HTTP_CODE:200")
@@ -291,6 +330,9 @@ class TestRunCurl(unittest.TestCase):
                 "HTTP_CODE:%{http_code}",
                 "--cacert",
                 "/ssl/nibe-ca.pem",
+                "--tlsv1.0",
+                "--ciphers",
+                TLS_COMPAT_CIPHERS,
                 "-H",
                 "@-",
                 "https://192.0.2.1:8443/api/v1/devices/0/points",

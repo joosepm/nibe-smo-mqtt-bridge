@@ -31,8 +31,9 @@ import contextlib
 import logging
 import shutil
 import subprocess  # deliberate: runs ping/curl as isolated diagnostic subprocesses, see module docstring  # nosec B404
+import urllib.parse
 
-from nibe_utils import TLS_COMPAT_CIPHERS
+from nibe_utils import TLS_COMPAT_CIPHERS, device_cert_name
 
 log_commands = logging.getLogger("nibe.commands")
 
@@ -125,7 +126,18 @@ def _run_curl(
         "HTTP_CODE:%{http_code}",
     ]
     if ca_cert_path:
-        cmd += ["--cacert", ca_cert_path]
+        cmd += ["--cacert", ca_cert_path, "--tlsv1.0", "--ciphers", TLS_COMPAT_CIPHERS]
+        pinned_name = device_cert_name(ca_cert_path)
+        if pinned_name is not None:
+            # The controller's self-signed cert names only its serial (CN, no
+            # subjectAltName). curl has no "verify the cert, skip the host"
+            # switch, so ask for the cert's own name and route it to the
+            # configured host: the handshake is verified against the pinned
+            # cert exactly like _build_ssl_context's pinned branch.
+            parts = urllib.parse.urlsplit(url)
+            port = parts.port or 443
+            cmd += ["--connect-to", f"{pinned_name}:{port}:{parts.hostname}:{port}"]
+            url = parts._replace(netloc=f"{pinned_name}:{port}").geturl()
     else:
         # Mirror _build_ssl_context's no-CA branch: widen TLS-version/cipher
         # compatibility the same way, so this diagnostic can't report

@@ -97,7 +97,6 @@ from nibe_ha_integration import (
 )
 from nibe_lovelace import (
     _build_point_to_menu,
-    _detect_controller_family,
     _load_menu_structure_yaml,
     build_menu_points,
     copy_card_file,
@@ -113,8 +112,9 @@ from nibe_mqtt_publisher import (
     MgmtTopic,
     MqttDiscoveryPublisher,
 )
+from nibe_system_detection import family_from_model_name
 from nibe_test_runner import abort_test_suite
-from nibe_utils import TLS_COMPAT_CIPHERS, atomic_write_text
+from nibe_utils import TLS_COMPAT_CIPHERS, atomic_write_text, device_cert_name
 
 # ============================================================================
 # BRIDGE VERSION
@@ -683,17 +683,53 @@ def _build_ssl_context(ca_cert_path: str | None) -> ssl.SSLContext:
     """Build an SSL context for the Nibe API connection.
 
     When *ca_cert_path* points to an existing file, full chain verification
-    is enabled against that CA.  Otherwise a permissive context is returned
-    that accepts self-signed certificates — the only practical default for
-    a local device with no trusted CA.
+    is enabled against that CA.  When it is set but the file doesn't exist,
+    the error is logged and FileNotFoundError raised: a verified connection
+    was asked for, so there is no fallback to an unverified one.  With no
+    *ca_cert_path* a permissive context is returned that accepts self-signed
+    certificates — the only practical default for a local device with no
+    trusted CA.
     """
     if ca_cert_path and os.path.exists(ca_cert_path):
         ctx = ssl.create_default_context(cafile=ca_cert_path)
+        # Same compatibility widening as the self-signed branch: the
+        # controller's old TLS stack doesn't change when its certificate is
+        # trusted. Verification (CERT_REQUIRED) stays on.
+        ctx.minimum_version = ssl.TLSVersion.MINIMUM_SUPPORTED
+        ctx.set_ciphers(TLS_COMPAT_CIPHERS)
+        pinned_name = device_cert_name(ca_cert_path)
+        if pinned_name is not None:
+            # The controller's own self-signed cert (no subjectAltName): it
+            # can't match the configured host, and as the only trust anchor
+            # it already pins the device — see device_cert_name.
+            ctx.check_hostname = False
+            # pragma: no mutate start
+            log_startup.info(
+                "Nibe API TLS: verification enabled, pinned to the device certificate %s (CN=%s, host name not checked)",
+                ca_cert_path,
+                pinned_name,
+            )
+            # pragma: no mutate end
+            return ctx
         # pragma: no mutate start
         log_startup.info("Nibe API TLS: verification enabled using CA cert %s", ca_cert_path)
         # pragma: no mutate end
         return ctx
 
+    if ca_cert_path:
+        # Configured but missing: the user asked for a verified connection,
+        # so don't quietly fall back to an unverified one. /ssl is the usual
+        # mistake, as it isn't mapped here.
+        # pragma: no mutate start
+        log_startup.error(
+            "TLS: nibe_ca_cert file %s not found — not connecting without verification. "
+            "The add-on sees Home Assistant's config folder as /homeassistant "
+            "(/config/nibe-ca.pem is /homeassistant/nibe-ca.pem here) and has no access to /ssl. "
+            "Correct the path, or leave nibe_ca_cert blank to connect without verification.",
+            ca_cert_path,
+        )
+        # pragma: no mutate end
+        raise FileNotFoundError(ca_cert_path)
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
@@ -1001,7 +1037,7 @@ def _load_menu_structure(
 
     controller_family: passed through to build_menu_points() so "menus"
     mode only enables points that apply to the connected hardware family
-    (see _detect_controller_family) — not passed to _build_point_to_menu,
+    (see family_from_model_name) — not passed to _build_point_to_menu,
     whose reverse point_id -> (menu_id, menu_title) lookup is used for
     dynamic-change notifications and should still recognise every point
     regardless of which family's menus the dashboard currently shows.
@@ -1065,6 +1101,9 @@ def _build_infrastructure(
         # pragma: no mutate start
         log_startup.error("Could not build TLS context for the Nibe API connection: %s", e)
         # pragma: no mutate end
+        sys.exit(1)
+    except FileNotFoundError:
+        # nibe_ca_cert is set but the file is missing; already logged.
         sys.exit(1)
     api_client = NibeApiClient(cfg.api_base_url, cfg.nibe_auth, ssl_context, cfg.language)
 
@@ -1352,7 +1391,14 @@ def _run_startup_sequence(
     # family-filtered menu set the dashboard itself will show — see
     # build_menu_points's own docstring for why this must not diverge.
     _app_dir = os.path.dirname(__file__)
-    _controller_family = _detect_controller_family(device_info.get("model"))
+    _controller_family = family_from_model_name(device_info.get("model"))
+    # pragma: no mutate start
+    log_startup.info(
+        "Menu family for model %r: %s",
+        device_info.get("model"),
+        _controller_family or "not filtered",
+    )
+    # pragma: no mutate end
     entity_manager.point_to_menu_map, MODES["menus"] = _load_menu_structure(
         _app_dir, log_if_mode=(initial_mode == "menus"), controller_family=_controller_family
     )
