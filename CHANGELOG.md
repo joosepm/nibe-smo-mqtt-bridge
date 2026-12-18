@@ -29,12 +29,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a holiday active now; holidays themselves (mode, dates, name) are set in
   menu 6.1 and aren't API points. Values during a holiday not yet seen.
 
+- **Reset alarm (3478) is a read-only sensor.** The controller answers a
+  write with HTTP 400 "Bad request", also while an alarm is active (S1155),
+  so the button failed on every press. Use the Management device's Reset
+  Alarms button: it uses the controller's alarm service and clears active
+  alarms.
+
 - **Activate forced control (3754) and Heat pump test silent mode (22150)
   are read-only sensors.** Service functions from menu 7.5.1.1 Test mode
   that run components regardless of demand; used wrongly they can damage the
   heat pump. Both were switches; set them on the display.
 
 ### Fixed
+
+- **No "no state_topic" warning for buttons.** A button has no state, so
+  the warning "Point N (button): no state_topic — cannot publish state"
+  after a press was noise.
 
 - **A `nibe_ca_cert` file that doesn't exist stops the add-on.** The
   bridge fell back to an unverified connection with the same message as
