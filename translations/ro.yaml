@@ -154,7 +154,7 @@ configuration:
       într-o rețea de domiciliu de încredere, dar înseamnă că un atac
       man-in-the-middle în rețeaua locală ar putea intercepta traficul
       controlerului.
-      Exemplu: /ssl/nibe-ca.pem
+      Exemplu: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -173,7 +173,7 @@ configuration:
       folosi depozitul CA al sistemului, corect pentru brokerele cu un
       certificat semnat de o autoritate publică. Setați-l dacă brokerul
       folosește un certificat autosemnat sau semnat privat.
-      Exemplu: /ssl/mqtt-ca.pem
+      Exemplu: /homeassistant/mqtt-ca.pem
 # Only labels NIBE's Romanian installer manuals (SMO S40 IHB RO 2016-1,
 # VVM S320 IHB RO 2327-1) name; any other label stays English.
 value_mappings:

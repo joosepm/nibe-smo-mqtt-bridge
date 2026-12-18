@@ -9,6 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`nibe_ca_cert` accepts the controller's own self-signed certificate.**
+  It names only the controller's serial number (no subjectAltName), so
+  verification against it failed on the host name. A single non-CA
+  certificate without a subjectAltName is now pinned: the handshake is
+  verified against it and the host name check is skipped. The "Test API
+  Connection" curl check verifies it under the certificate's own name
+  (`--connect-to`). The verified path also keeps the TLS version and cipher
+  compatibility widening the unverified path already had, for the
+  controller's old TLS stack.
+
+### Fixed
+
+- **A `nibe_ca_cert` file that doesn't exist stops the add-on.** The
+  bridge fell back to an unverified connection with the same message as
+  when the option is blank. A configured certificate asks for a verified
+  connection, so the add-on now logs the missing path as an error and
+  doesn't start; clear the option to connect without verification. The
+  documentation and option help also gave `/ssl/...` as the example path,
+  which the add-on has no access to; it is now `/homeassistant/...`, Home
+  Assistant's config folder.
+
 ---
 
 ## [1.6.0] — 2026-12-16

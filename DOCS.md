@@ -112,8 +112,8 @@ These are the only fields you need to get started.
 | `changelog_retention_days` | Days to retain Entity Manager changelog entries. Minimum 50 entries always kept, and firmware update entries are kept regardless of age. | `90` |
 | `remove_frontend` | Set to `true` before stopping the app to clean up Lovelace resources on shutdown. See [Uninstalling](#uninstalling). | `false` |
 | `mqtt_tls` | Enable TLS for broker traffic. Requires broker to be configured for TLS. | `false` |
-| `mqtt_ca_cert` | Path to PEM CA certificate for the MQTT broker. Only needed for self-signed broker certificates. Example: `/ssl/ca.pem` | — |
-| `nibe_ca_cert` | Path to PEM CA certificate for the Nibe controller. Leave blank to accept the controller's built-in self-signed certificate. | — |
+| `mqtt_ca_cert` | Path to PEM CA certificate for the MQTT broker. Only needed for self-signed broker certificates. Example: `/homeassistant/mqtt-ca.pem` (the file `/config/mqtt-ca.pem` in Home Assistant; the add-on has no access to `/ssl`) | — |
+| `nibe_ca_cert` | Path to PEM CA certificate for the Nibe controller. Example: `/homeassistant/nibe-ca.pem` (the file `/config/nibe-ca.pem` in Home Assistant). Leave blank to accept the controller's built-in self-signed certificate. | — |
 
 > ⚠️ **Poll interval** — the controller is an embedded device; its REST API is secondary to managing your heat pump. The default of 30 seconds is recommended. A restart is required after changing this setting.
 
@@ -189,7 +189,17 @@ These are the same certificate files used by the HA frontend. Then in the bridge
 
 > ⚠️ Port 8883 will refuse connections until Mosquitto is configured for TLS.
 
-**Nibe controller TLS** — the controller uses a self-signed certificate. The bridge accepts it without verification by default, which is correct for all standard installations. Leave `nibe_ca_cert` blank unless you have installed a custom CA certificate on the controller through other means.
+**Nibe controller TLS** — the controller uses a self-signed certificate (`O=NIBE`, `CN=<serial number>`, no subject alternative name). The bridge accepts it without verification by default, which is acceptable on a trusted home network.
+
+To verify it instead, save the controller's certificate in Home Assistant's config folder, for example from the Terminal & SSH add-on:
+
+```sh
+openssl s_client -connect <controller>:8443 -showcerts </dev/null | openssl x509 > /config/nibe-ca.pem
+```
+
+Then set `nibe_ca_cert` to `/homeassistant/nibe-ca.pem`: the bridge sees the config folder as `/homeassistant`. It has no access to `/ssl`. At startup the log says "verification enabled, pinned to the device certificate". If the file isn't found, the log says that `nibe_ca_cert` was not found and the add-on stops: it doesn't fall back to an unverified connection. Correct the path, or clear the option to connect without verification.
+
+Check the fingerprint (`openssl x509 -in /config/nibe-ca.pem -noout -fingerprint -sha256`) against one taken from a second machine or a known-good moment. The bridge then pins that exact certificate: any other certificate fails the handshake. The hostname check is skipped, because the certificate names neither the host name nor the IP address. The "Test API Connection" button verifies it the same way. If the controller makes a new certificate (for example after a factory reset, or when the old one expires), the bridge stops reaching the API until you save the new one. A CA certificate, or a certificate that does carry a subject alternative name, keeps full hostname checking.
 
 ---
 

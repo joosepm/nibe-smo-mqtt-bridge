@@ -164,7 +164,7 @@ configuration:
       el valor predeterminado y es aceptable en una red doméstica de
       confianza, pero significa que un ataque de intermediario en su red
       local podría interceptar el tráfico del controlador.
-      Ejemplo: /ssl/nibe-ca.pem
+      Ejemplo: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: TLS MQTT
     description: >-
@@ -183,7 +183,7 @@ configuration:
       el almacén CA del sistema, lo cual es correcto para brokers con un
       certificado firmado por una CA pública. Establezca esto si su broker
       usa un certificado autofirmado o firmado de forma privada.
-      Ejemplo: /ssl/mqtt-ca.pem
+      Ejemplo: /homeassistant/mqtt-ca.pem
 
 # Value mapping translations for nibe_entity_detection.py's hardcoded
 # VALUE_MAPPINGS labels (English is the canonical source) — see

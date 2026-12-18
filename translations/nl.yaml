@@ -155,7 +155,7 @@ configuration:
       ingeschakeld voor alle API-aanroepen naar de controller. Laat leeg om
       het ingebouwde zelfondertekende certificaat van de controller zonder
       verificatie te accepteren — dit is de standaard en acceptabel op een
-      vertrouwd thuisnetwerk. Voorbeeld: /ssl/nibe-ca.pem
+      vertrouwd thuisnetwerk. Voorbeeld: /homeassistant/nibe-ca.pem
   mqtt_tls:
     name: MQTT TLS
     description: >-
@@ -173,7 +173,7 @@ configuration:
       te gebruiken, wat correct is voor brokers met een door een publieke CA
       ondertekend certificaat. Stel dit in als uw broker een zelfondertekend
       of privé-ondertekend certificaat gebruikt.
-      Voorbeeld: /ssl/mqtt-ca.pem
+      Voorbeeld: /homeassistant/mqtt-ca.pem
 
 # Value mapping translations for nibe_entity_detection.py's hardcoded
 # VALUE_MAPPINGS labels (English is the canonical source) — see
