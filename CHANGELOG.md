@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The menu note for "Cooling dump status" (2703) says what was seen on a
+  system without ACS or cooling:** the value 20 (Opening) all the time, with
+  its meaning there not known.
+
+### Fixed
+
+- **Brine pump dT, current value (3294) and set point (3295) show °C.**
+  The firmware reports no unit for them. The set point is the brine in/out
+  difference (BT10 - BT11) the brine pump aims for, and the current value is
+  the deviation from it (an S1155 matched (BT10 - BT11) - set point exactly).
+
 ---
 
 ## [1.6.6] — 2026-12-19
