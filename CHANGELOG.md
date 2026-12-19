@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that run components regardless of demand; used wrongly they can damage the
   heat pump. Both were switches; set them on the display.
 
+  **Check your automations:** the three entities keep their unique ids but
+  become sensors, so an automation or script that writes to them stops
+  working.
+
 ---
 
 ## [1.6.2] — 2026-12-18
