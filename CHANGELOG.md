@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The compressor status (23675) shows Preheating, Waiting, Running, Off or
   Defrost** instead of a number.
 
+### Changed
+
+- **Bulgarian, Estonian, Hungarian, Lithuanian, Latvian, Romanian, Russian,
+  Slovak, Slovenian and Ukrainian show more status labels in their own
+  language** instead of English, such as Passive, Opening, Closing, Idle and
+  Calibration.
+
 ---
 
 ## [1.6.4] — 2026-12-19
