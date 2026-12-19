@@ -176,37 +176,76 @@ configuration:
 # Only labels NIBE's Bulgarian installer manual (SMO S40 IHB BG 2633-1)
 # names; any other label stays English.
 value_mappings:
+  Activates: Активиране
   Active: Активен
+  Alarm: Аларма
+  Alarms: Аларми
   Auto: Автоматичен
+  Blocked: Блокиран
   Blocking: Блокиране
+  Cancelling: Отменя се
+  Charging: Зарежда
   Closed: Затворен
   Comfort: Комфорт
+  Compressor alarm: Авария на компресора
+  Connected: Свързани
   Cooling: Охлаждане
-  Energy storage: Енергийно съхранение
+  Deactivates: Деактивиране
+  Defrost: Размразяване
+  Discharging: Изпуска
+  Energy storage: Съхранение на енергия
+  External power limiting: Външно ограничаване на мощността
+  Filter replacement: Смяна на филтъра
+  Forced control: Принудително управление
   Heating: Отопление
+  High outdoor temperature: Висока външна температура
   Hot water: Топла вода
   Inactive: Неактивен
   Intermittent: Периодичен
   Large: Голям
+  Limited connection: Ограничена връзка
+  Low flow: Нисък дебит
+  Low outdoor temperature: Ниска външна температура
   Low price: Ниска цена
   Manual: Ръчно
   Medium: Среден
+  'No': Не
   No data: Няма данни
+  None: Няма
   Normal: Нормален
   'Off': Изключване
   'On': Включване
+  Not active: Не е активно
+  Not carried out: Не се извършва
+  Not connected: Не е свързан
   Open: Отворен
+  Operating mode: Режим на работа
+  Other: Други
   Overcapacity: Свръхкапацитет
   Pool: Басейн
+  Pool 2: Басейн 2
+  Preheating: Предварително загряване
   Price per kWh: Цена за kWh
+  Running: Работи
   Saving: Икономия
   Saving PLUS: Икон. ПЛЮС
+  Schedule / holiday: График / почивка
+  Scheduling: Планиране
   Small: Малък
   Holiday: Ваканция
   Away mode: Рж Изв дом
   HW circulation: Циркул ТВ
   Ext. HM pump: Външ. п HM
   Additional heat only: Само д т
+  Standby: Готовност
+  Stopping: Спиране
+  Successful: Успешно
+  Tariff: Тарифа
+  Undefined: Неопределено
   Underfloor heating: Подово отопл
   Radiator & Underfloor heating: Рад. + под. от
   Own setting: Собств
+  Unsuccessful: Неуспешно
+  Waiting: Изчакване
+  Waiting for compressor stop: Изчакване на спиране на компресора
+  Waiting for hot water: Изчакване на топла вода

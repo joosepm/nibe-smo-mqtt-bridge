@@ -170,29 +170,59 @@ configuration:
 # Only labels NIBE's Latvian installer manual (SMO S40 IHB LV 2515-3) names;
 # any other label stays English.
 value_mappings:
+  Activates: Aktivizē
   Active: Aktīvs
+  Alarm: Trauksme
+  Alarms: Trauksmes
+  Blocked: Bloķēts
   Blocking: Bloķēšana
+  Cancelling: Atcelšana
+  Charging: Uzpilda
   Closed: Aizvērts
   Comfort: Komforts
+  Compressor alarm: Kompresora trauksme
+  Connected: Savienots
   Cooling: Dzesēšana
-  Energy storage: Enerģijas uzkrāšana
+  Deactivates: Deaktivizē
+  Defrost: Atkausēt
+  Discharging: Izvada
+  Energy storage: Enerģijas krātuve
+  External power limiting: Ārēja jaudas ierobežošana
+  Filter replacement: Filtra maiņa
+  Forced control: Piespiedu vadība
   Heating: Apkure
+  High outdoor temperature: Augsta āra temperatūra
   Hot water: Karstais ūdens
   Inactive: Neaktīvs
   Large: Liels
+  Limited connection: Ierobežots savienojums
+  Low flow: Vāja plūsma
+  Low outdoor temperature: Zema āra temperatūra
   Low price: Zemu izmaksu režīms
   Manual: Manuāls
   Medium: Vidējs
+  'No': Nē
   No data: Nav datu
+  None: Nav
   Normal: Standarta režīms
   'Off': Izslēgts
   'On': Ieslēgts
+  Not active: Nav aktīvs
+  Not carried out: Nav veikts
+  Not connected: Nav savienots
   Open: Atvērts
+  Operating mode: Darbības režīms
+  Other: Cits
   Overcapacity: Jaudas pārpalikuma režīms
   Pool: Baseins
+  Pool 2: Baseins 2
+  Preheating: Pirmssildīšana
   Price per kWh: Cena par kWh
+  Running: Darbojas
   Saving: Saglabā
   Saving PLUS: Saglabā PLUS
+  Schedule / holiday: Grafiks / atvaļinājums
+  Scheduling: Plānošana
   Small: Mazs
   Holiday: Brīvdienas
   Away mode: Prombūtn. rež.
@@ -202,9 +232,18 @@ value_mappings:
   Auto: Autom.
   Additional heat only: Tikai pap. sildīt.
   Smart control: Viedā vadība
+  Standby: Gaidstāve
+  Stopping: Apturēšana
+  Successful: Sekmīgi
   Target temp: Mērķa temp.
   Delta temp: Delta temp.
   Radiator: Radiators
+  Tariff: Tarifs
+  Undefined: Nav definēts
   Underfloor heating: Siltās grīdas
   Radiator & Underfloor heating: Rad+s.gr.
   Own setting: Savs iestatīj.
+  Unsuccessful: Neveiksmīgi
+  Waiting: Gaida
+  Waiting for compressor stop: Gaida kompresora apstāšanos
+  Waiting for hot water: Gaida karsto ūdeni

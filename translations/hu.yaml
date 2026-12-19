@@ -178,33 +178,72 @@ configuration:
 # Only labels NIBE's Hungarian installer manual (VVM S320 IHB HU 2327-1)
 # names; any other label stays English.
 value_mappings:
+  Activates: Bekapcsol
   Active: Aktív
   Additional heat only: Csak kieg. fűtés
+  Alarm: Riasztás
+  Alarms: Riasztások
   Auto: Auto
+  Blocked: Tiltva
   Blocking: Letiltás
+  Cancelling: Érvénytelenítés
+  Charging: Töltés
   Closed: Zárt
+  Compressor alarm: Kompresszorriasztás
+  Connected: Kapcsolódva
   Cooling: Hűtés
-  Energy storage: Energiatárolás
+  Deactivates: Kikapcsol
+  Defrost: Leolvasztás
+  Discharging: Folyadékág
+  Energy storage: Energiatároló
+  External power limiting: Külső teljesítménykorlátozás
+  Filter replacement: Szűrőcsere
+  Forced control: Tesztüzemmód
   Heating: Fűtés
+  High outdoor temperature: Magas kültéri hőmérséklet
   Hot water: Melegvíz
   Inactive: Inaktív
   Intermittent: Szakaszos
   Large: Magas
+  Limited connection: Korlátozott csatlakozás
+  Low flow: Alacsony térfogatáram
+  Low outdoor temperature: Alacsony kültéri hőmérséklet
   Low price: Olcsó
   Manual: Manuális
   Medium: Közepes
+  'No': Nem
   No data: Nincs adat
+  None: Nincs
   Normal: Normál
   'Off': Ki
   'On': Be
+  Not active: Nem aktív
+  Not carried out: Nincs végrehajtva
+  Not connected: Nincs csatlakoztatva
   Open: Nyitott
+  Operating mode: Üzemmód
+  Other: Egyéb
   Overcapacity: Többletkapacitás
   Own setting: Saját beállítás
   Pool: Medence
+  Pool 2: Medence 2
+  Preheating: Karterfűtés
   Price per kWh: Ár/kWh
   Radiator: Radiátor
   Radiator & Underfloor heating: Rad + padlóf.
+  Running: Üzemel
+  Schedule / holiday: Ütemezés / szabadság
+  Scheduling: Ütemezés
   Small: Alacsony
+  Standby: Készenlét
+  Stopping: Leállítás
+  Successful: Sikeres
+  Tariff: Tarifa
+  Undefined: Nem meghatározott
   Underfloor heating: Padlóf.
   Holiday: Vakáció
   Away mode: Távol mód
+  Unsuccessful: Sikertelen
+  Waiting: Várakozik
+  Waiting for compressor stop: Várakozás a kompresszor leállására
+  Waiting for hot water: Várakozás a meleg vízre
