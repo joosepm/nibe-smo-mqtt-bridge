@@ -444,8 +444,8 @@ class NibeApiClient:
         # min == max is this firmware's "no bounds declared" convention for
         # every entity type, not just numbers — is_degenerate_range is only
         # ever set by build_number_config, so a switch or button reporting
-        # min=max=0 (e.g. 8982 "Away mode status") used to have every
-        # write of 1 rejected
+        # min=max=0 (e.g. 3754 "Activate forced control", 8982 "Away mode
+        # status") used to have every write of 1 rejected
         # here as "above maximum 0", before it ever reached the controller —
         # those switches could be turned off but never on.
         if min_val is not None and min_val == max_val:
