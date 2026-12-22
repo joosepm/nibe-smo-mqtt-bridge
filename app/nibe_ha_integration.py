@@ -1672,6 +1672,7 @@ def update_system_detection(
         {
             "controller_type_code": detection.controller_code,
             "heat_pump_type_code": detection.heat_pump_code,
+            "heat_pump_size": detection.heat_pump_size,
             "menu_family": detection.family or "not filtered",
             "recognised": detection.recognised,
         },
